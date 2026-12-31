@@ -125,6 +125,30 @@
     ::-webkit-scrollbar-track { background: #070d19; }
     ::-webkit-scrollbar-thumb { background: #1e3352; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #22d3ee; }
+
+    .turbo-active {
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.7), 0 0 22px rgba(245, 158, 11, 0.35) !important;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(34, 211, 238, 0.18)) !important;
+      color: #fde68a !important;
+      border-color: rgba(251, 191, 36, 0.7) !important;
+    }
+    .rob-tab-active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(16, 185, 129, 0.2)) !important;
+      border-color: rgba(34, 211, 238, 0.7) !important;
+      color: #fff !important;
+    }
+    .neural-pulse {
+      animation: neuralPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes neuralPulse {
+      0%, 100% { opacity: 0.65; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    .modal-tab-active {
+      background: rgba(34, 211, 238, 0.2) !important;
+      border-color: rgba(34, 211, 238, 0.65) !important;
+      color: #e0f2fe !important;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-cyan-400/30 selection:text-cyan-100">
@@ -168,30 +192,52 @@
         </button>
       </div>
 
-      <!-- RIGHT: Auto-Update Button + Language Selector + Register / Virtual ID (NO Download Client Button) -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="autoUpdateBtn" type="button" class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/25 text-[11px] text-emerald-300 transition">
+      <!-- RIGHT: Auto-Update + Essential Controls Row (Robotics, Turbo, Connectors, GitHub/Local) + Full-Name Language + Login/ID -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="autoUpdateBtn" type="button" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/25 text-[11px] text-emerald-300 transition whitespace-nowrap">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="coreUpdateStatus">Auto-Update: v8.0 Live</span>
+          <span id="coreUpdateStatus">Auto-Update: v9.0</span>
+        </button>
+
+        <button id="topRoboticsBtn" type="button" data-route="robotics" class="nav-route hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-[11px] font-semibold text-cyan-200 transition whitespace-nowrap">
+          <span>Robotics</span>
+        </button>
+
+        <button id="turboToggleBtn" type="button" title="Toggle Antigravity-style Turbo Mode"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/35 text-[11px] font-semibold text-amber-200 transition whitespace-nowrap">
+          <span id="turboDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="turboBtnLabel">Turbo: Off</span>
+        </button>
+
+        <button id="openConnectorsBtn" type="button" title="Manage Connectors Hub"
+          class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-panel2 hover:bg-emerald-500/15 border border-slate-700/80 text-[11px] text-emerald-200 transition whitespace-nowrap">
+          <span>Connectors</span>
+          <span id="headerConnectorCount" class="px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-mono">4</span>
+        </button>
+
+        <button id="openWorkspaceAttachBtn" type="button" title="Attach GitHub Repository or Local Folder/Files"
+          class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-panel2 hover:bg-cyan-500/15 border border-slate-700/80 text-[11px] text-cyan-200 transition whitespace-nowrap">
+          <span>Attach Repo/PC</span>
+          <span id="headerAttachCount" class="px-1.5 py-0.2 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-mono">0</span>
         </button>
 
         <select id="uiLangSelect" aria-label="Select Language"
-          class="bg-panel2 text-slate-100 text-xs rounded-lg border border-cyan-400/25 px-2 py-1.5 focus:outline-none focus:border-cyan-400">
-          <option value="en">EN</option>
-          <option value="hi">हिन्दी</option>
-          <option value="sa">संस्कृत</option>
-          <option value="ta">தமிழ்</option>
-          <option value="es">ES</option>
-          <option value="fr">FR</option>
-          <option value="de">DE</option>
-          <option value="ja">JA</option>
-          <option value="ar">AR</option>
-          <option value="zh">ZH</option>
+          class="bg-panel2 text-slate-100 text-[11px] rounded-lg border border-cyan-400/25 px-2 py-1.5 max-w-[115px] sm:max-w-[140px] focus:outline-none focus:border-cyan-400">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="sa">संस्कृतम् (Sanskrit)</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+          <option value="es">Español (Spanish)</option>
+          <option value="fr">Français (French)</option>
+          <option value="de">Deutsch (German)</option>
+          <option value="ja">日本語 (Japanese)</option>
+          <option value="ar">العربية (Arabic)</option>
+          <option value="zh">中文 (Chinese)</option>
         </select>
 
         <button id="openRegModalBtn" type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 hover:opacity-90 transition shadow-lg shadow-cyan-500/20">
-          Register / ID
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 hover:opacity-90 transition shadow-lg shadow-cyan-500/20 whitespace-nowrap">
+          Login / ID
         </button>
       </div>
     </div>
@@ -200,22 +246,16 @@
     <nav aria-label="Primary Navigation" class="border-t border-cyan-400/10 bg-slate-950/60">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px] whitespace-nowrap">
         <button type="button" data-route="home" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-slate-200 hover:border-cyan-400/50 transition">Home</button>
-        <button type="button" data-route="studio" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-cyan-200 hover:border-cyan-400/50 transition">AI Studio &amp; Live Voice</button>
+        <button type="button" data-route="robotics" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-cyan-400/45 text-cyan-200 hover:border-cyan-400/80 transition font-semibold">Robotics Hub</button>
+        <button type="button" data-route="studio" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-cyan-200 hover:border-cyan-400/50 transition">AI Studio</button>
         <button type="button" data-route="scholar" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-amber-400/35 text-amber-200 hover:border-amber-400/70 transition">Scholar &amp; Novelty Lab</button>
-        <button type="button" data-route="sql" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-emerald-400/30 text-emerald-200 hover:border-emerald-400/60 transition">10T SQL &amp; Compression</button>
+        <button type="button" data-route="sql" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-emerald-400/30 text-emerald-200 hover:border-emerald-400/60 transition">10T SQL</button>
         <button type="button" data-route="satellite" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-emerald-200 hover:border-emerald-400/50 transition">Satellite Globe</button>
-        <button type="button" data-route="currency" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-amber-200 hover:border-amber-400/50 transition">Currency &amp; VPK Pay</button>
+        <button type="button" data-route="currency" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-amber-200 hover:border-amber-400/50 transition">Currency &amp; VPK</button>
         <button type="button" data-route="solver" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-cyan-200 hover:border-cyan-400/50 transition">Problem Solver</button>
-        <button type="button" data-route="billing" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-emerald-200 hover:border-emerald-400/50 transition">Billing &amp; Plans</button>
-        <button type="button" data-route="blogs" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-amber-200 hover:border-amber-400/50 transition">Blogs</button>
-        <button type="button" data-route="security" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-cyan-200 hover:border-cyan-400/50 transition">Quantum Security</button>
         <button type="button" data-route="vault" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-emerald-200 hover:border-emerald-400/50 transition">Cloud Vault</button>
-        <button type="button" id="topLedgerBtn" class="px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-amber-200 hover:border-amber-400/50 transition">Blockchain Ledger</button>
-        <button type="button" data-route="about" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-slate-200 hover:border-cyan-400/50 transition">About &amp; Founder</button>
-        <button type="button" data-route="faqs" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-slate-200 hover:border-cyan-400/50 transition">FAQs</button>
-        <button type="button" data-route="privacy" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-slate-200 hover:border-cyan-400/50 transition">Privacy</button>
-        <button type="button" data-route="terms" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-slate-200 hover:border-cyan-400/50 transition">Terms &amp; IP</button>
-        <button type="button" data-route="contact" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-slate-200 hover:border-cyan-400/50 transition">Contact</button>
+        <button type="button" id="topLedgerBtn" class="px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-amber-200 hover:border-amber-400/50 transition">Ledger</button>
+        <button type="button" data-route="about" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-slate-200 hover:border-cyan-400/50 transition">About Founder</button>
       </div>
     </nav>
   </header>
@@ -237,6 +277,10 @@
       <div>
         <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-semibold mb-2">Launch Modules (New Tab)</div>
         <div class="space-y-1.5 text-xs">
+          <button type="button" data-route="robotics" class="nav-route w-full text-left flex items-center justify-between px-3 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/40 transition font-semibold text-cyan-100"><span>Robotics Hub (SW/HW/Humanoid/Auto)</span><span class="text-cyan-300">→</span></button>
+          <button type="button" id="drawerTurboBtn" class="w-full text-left flex items-center justify-between px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/35 transition text-amber-100"><span>Turbo Mode Command Panel</span><span class="text-amber-300">⚡</span></button>
+          <button type="button" id="drawerAttachBtn" class="w-full text-left flex items-center justify-between px-3 py-2 rounded-xl bg-panel2/80 hover:bg-cyan-500/15 border border-slate-700/70 transition"><span>GitHub Repo &amp; Local PC Attach</span><span class="text-cyan-300">⛓</span></button>
+          <button type="button" id="drawerConnectorsBtn" class="w-full text-left flex items-center justify-between px-3 py-2 rounded-xl bg-panel2/80 hover:bg-emerald-500/15 border border-slate-700/70 transition"><span>Connectors Hub (14 Integrations)</span><span class="text-emerald-300">⚙</span></button>
           <button type="button" data-open-tab="studio" class="w-full text-left flex items-center justify-between px-3 py-2 rounded-xl bg-panel2/80 hover:bg-cyan-500/15 border border-slate-700/70 transition"><span>AI Studio &amp; Chat</span><span class="text-cyan-300">↗</span></button>
           <button type="button" data-open-tab="scholar" class="w-full text-left flex items-center justify-between px-3 py-2 rounded-xl bg-panel2/80 hover:bg-amber-500/15 border border-slate-700/70 transition"><span>Google Scholar &amp; Novelty Lab</span><span class="text-amber-300">↗</span></button>
           <button type="button" data-open-tab="sql" class="w-full text-left flex items-center justify-between px-3 py-2 rounded-xl bg-panel2/80 hover:bg-emerald-500/15 border border-slate-700/70 transition"><span>10T SQL &amp; Compression</span><span class="text-emerald-300">↗</span></button>
@@ -347,8 +391,11 @@
             <button type="button" data-open-tab="scholar" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 transition">
               Scholar Novelty Lab ↗
             </button>
-            <button type="button" id="heroMenuHintBtn" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800/70 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition">
-              ☰ Enterprise &amp; Ecosystem
+            <button type="button" id="heroAboutFounderBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800/80 hover:bg-cyan-500/20 text-cyan-100 border border-cyan-400/35 transition">
+              About Founder
+            </button>
+            <button type="button" data-route="robotics" class="nav-route px-4 py-2.5 rounded-xl text-sm font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/40 transition">
+              Open Robotics Hub
             </button>
           </div>
 
@@ -366,9 +413,16 @@
               <div class="text-[11px] text-slate-400">Novelty Evaluator</div>
             </div>
             <div class="rounded-2xl bg-slate-900/75 border border-cyan-400/20 p-3 text-center">
-              <div class="text-lg sm:text-xl font-extrabold text-white">Auto v8.0</div>
+              <div id="heroVersionStat" class="text-lg sm:text-xl font-extrabold text-white">Auto v9.0</div>
               <div class="text-[11px] text-slate-400">Live Engine</div>
             </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
+            <button type="button" id="heroTurboPill" class="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/35 text-amber-200 hover:bg-amber-500/20 transition">Turbo: Manual</button>
+            <button type="button" id="heroAttachPill" class="px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/35 text-cyan-200 hover:bg-cyan-500/20 transition">Context: 0 Attached</button>
+            <button type="button" id="heroConnPill" class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/20 transition">Connectors: 4 Active</button>
+            <button type="button" id="heroNeuralPill" class="px-3 py-1 rounded-full bg-purple-500/10 border border-purple-400/35 text-purple-200 hover:bg-purple-500/20 transition">BCCI &amp; Neural Link: Standby</button>
+            <span class="px-3 py-1 rounded-full bg-slate-900/80 border border-slate-700 text-slate-300">Adaptive Training: <strong id="heroEpochStat" class="text-emerald-300">Epoch 124</strong></span>
           </div>
         </div>
 
@@ -474,6 +528,201 @@
       </div>
     </section>
 
+    <!-- ==================== VIEW: ROBOTICS HUB (SOFTWARE, HARDWARE, HUMANOID, AUTONOMOUS, RESEARCH + SOCIAL + BCI/NEURAL LINK) ==================== -->
+    <section id="view-robotics" class="app-view hidden space-y-6">
+      <div class="glass glow-border rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[11px] text-cyan-300 font-semibold">
+              CHAVPK Robotics Command Center • Agentic AI + BCCI &amp; Neural Link
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Robotics Ecosystem Hub</h2>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-2xl">Explore Software, Hardware, Humanoid Robots, Turbo-controlled Autonomous Robots, and the Research &amp; Departmental Social Media Hub with continuous background neural training.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" id="robOpenTurboBtn" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 font-semibold">Turbo Mode Panel</button>
+            <button type="button" id="robOpenAttachBtn" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-semibold">Attach GitHub / PC</button>
+          </div>
+        </div>
+
+        <!-- Robotics Sub-Section Tabs -->
+        <div class="flex flex-wrap gap-2 text-xs border-b border-slate-800 pb-4">
+          <button type="button" data-rob-tab="software" class="rob-tab-btn rob-tab-active px-4 py-2 rounded-xl bg-panel2 border border-slate-700 text-slate-200 font-semibold transition">1. Software</button>
+          <button type="button" data-rob-tab="hardware" class="rob-tab-btn px-4 py-2 rounded-xl bg-panel2 border border-slate-700 text-slate-200 font-semibold transition">2. Hardware</button>
+          <button type="button" data-rob-tab="humanoid" class="rob-tab-btn px-4 py-2 rounded-xl bg-panel2 border border-slate-700 text-slate-200 font-semibold transition">3. Humanoid Robots</button>
+          <button type="button" data-rob-tab="autonomous" class="rob-tab-btn px-4 py-2 rounded-xl bg-panel2 border border-slate-700 text-slate-200 font-semibold transition">4. Autonomous Robots (Turbo)</button>
+          <button type="button" data-rob-tab="research" class="rob-tab-btn px-4 py-2 rounded-xl bg-panel2 border border-amber-400/35 text-amber-200 font-semibold transition">5. Research, Social &amp; Neural AI</button>
+        </div>
+
+        <!-- TAB 1: SOFTWARE -->
+        <div id="rob-panel-software" class="rob-panel space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-lg font-bold text-cyan-300">Robotics Software Stack</h3>
+            <span class="text-[11px] text-slate-400">6 Core Technology Sub-Sections</span>
+          </div>
+          <div id="robSoftwareGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- TAB 2: HARDWARE -->
+        <div id="rob-panel-hardware" class="rob-panel hidden space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-lg font-bold text-emerald-300">Robotics Hardware Engineering</h3>
+            <span class="text-[11px] text-slate-400">6 Core Hardware Sub-Sections</span>
+          </div>
+          <div id="robHardwareGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- TAB 3: HUMANOID ROBOTS -->
+        <div id="rob-panel-humanoid" class="rob-panel hidden space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-lg font-bold text-amber-300">Humanoid Robots Architecture</h3>
+            <span class="text-[11px] text-slate-400">6 Bipedal &amp; Embodied Sub-Sections</span>
+          </div>
+          <div id="robHumanoidGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- TAB 4: AUTONOMOUS ROBOTS (TURBO MODE CONTROLLED) -->
+        <div id="rob-panel-autonomous" class="rob-panel hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-950/75 border border-amber-400/30">
+            <div>
+              <h3 class="text-base font-bold text-amber-300">Autonomous Mission Control (Turbo Mode Engine)</h3>
+              <p class="text-[11px] text-slate-400">Antigravity IDE-style autonomy levels execute robotic missions with safety guards and live pipeline logging.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <select id="autoModeLevelSelect" class="bg-panel2 border border-amber-400/35 rounded-xl px-3 py-2 text-amber-100">
+                <option value="manual">Manual (Approve Each)</option>
+                <option value="assisted">Assisted (Safe Auto)</option>
+                <option value="turbo">Turbo (Full Autonomous)</option>
+              </select>
+              <button id="dispatchAutoQueueBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-cyan-400 text-slate-950 font-bold">Dispatch Queue</button>
+              <button id="pauseAutoQueueBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-200">Pause</button>
+              <button id="abortAutoQueueBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">E-Stop</button>
+            </div>
+          </div>
+
+          <form id="addAutoTaskForm" class="grid sm:grid-cols-12 gap-2.5 text-xs">
+            <input id="autoTaskTitle" required placeholder="Mission objective (e.g., 'Calibrate LiDAR SLAM loop in Bay 3')" class="sm:col-span-6 bg-panel2 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+            <select id="autoTaskUnit" class="sm:col-span-3 bg-panel2 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200">
+              <option>ARM-01 (Jagadhri Lab)</option>
+              <option>HUMANOID-MK1</option>
+              <option>AMR-SCOUT-04</option>
+              <option>DRONE-INSPECT-02</option>
+            </select>
+            <button type="submit" class="sm:col-span-3 px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-semibold">+ Queue Task</button>
+          </form>
+
+          <div class="grid lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 p-4 rounded-2xl bg-panel2/80 border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-cyan-300">Active Mission Queue</span>
+                <span id="autoQueueStatusBadge" class="text-slate-400">Standby</span>
+              </div>
+              <div id="autoTaskList" class="space-y-2 max-h-72 overflow-y-auto pr-1 text-xs"></div>
+            </div>
+            <div class="lg:col-span-5 p-4 rounded-2xl bg-slate-950/90 border border-cyan-400/25 space-y-2.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-emerald-300">Live Agentic Execution Log</span>
+                <button id="clearAutoLogBtn" type="button" class="text-[11px] text-slate-400 hover:text-white">Clear</button>
+              </div>
+              <div id="autoExecutionLog" class="font-mono text-[11px] text-slate-300 space-y-1 max-h-72 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: RESEARCH + INBUILT SOCIAL MEDIA + FOUNDER OVERSIGHT + BCI/BCCI & NEURAL LINK -->
+        <div id="rob-panel-research" class="rob-panel hidden space-y-6">
+          <!-- Agentic AI + BCCI & Neural Link Banner -->
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-purple-500/15 to-cyan-500/10 border border-purple-400/35 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-purple-200">BCCI &amp; Neural Link Core</span>
+                <span id="neuralStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-200 border border-purple-400/40 neural-pulse">Simulated Live</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div class="p-2 rounded-lg bg-slate-950/70">Latency: <strong id="neuralLatency" class="text-cyan-300">1.8 ms</strong></div>
+                <div class="p-2 rounded-lg bg-slate-950/70">Sync: <strong id="neuralSync" class="text-emerald-300">98.4%</strong></div>
+                <div class="p-2 rounded-lg bg-slate-950/70">Channels: <strong class="text-amber-300">1024-ch</strong></div>
+                <div class="p-2 rounded-lg bg-slate-950/70">Band: <strong class="text-purple-300">Alpha/Gamma</strong></div>
+              </div>
+              <button id="toggleNeuralLinkBtn" type="button" class="w-full py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-100 text-[11px] font-semibold">Toggle BCCI Pulse Calibration</button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-950/75 border border-emerald-400/30 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-emerald-300">Continuous Adaptive Learning</span>
+                <span id="trainingStateBadge" class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300">Active</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Background neural training distills feedback from departmental discussions, research novelty checks, and autonomous task telemetry.</p>
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div id="trainingProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-700" style="width: 68%"></div></div>
+              <div class="flex justify-between text-[10px] text-slate-300 font-mono">
+                <span id="trainingEpochLabel">Epoch 124 • Loss 0.042</span>
+                <span id="trainingConfidence">94.8% Accuracy</span>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-950/75 border border-amber-400/30 space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-1">
+                <div class="text-xs font-bold text-amber-300">Scholar &amp; Novelty Lab Bridge</div>
+                <p class="text-[11px] text-slate-400">Run external research searches, build patent claims, export in freemium formats, and publish directly to the social feed below.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-route="scholar" class="nav-route flex-1 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[11px] font-semibold">Open Full Scholar Lab</button>
+                <button id="toggleFounderEyeBtn" type="button" class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-[11px] font-semibold">Founder Eye</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Founder Oversight Panel (toggleable) -->
+          <div id="founderOversightPanel" class="hidden p-5 rounded-2xl bg-amber-500/10 border border-amber-400/40 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-amber-200">Founder Oversight Dashboard — Harshul Aggarwal</h4>
+                <p class="text-[11px] text-amber-100/80">Real-time cross-department visibility across all 18 departments powered by Agentic AI triage.</p>
+              </div>
+              <span id="founderPostCountBadge" class="px-2.5 py-1 rounded-full bg-slate-950/80 text-cyan-300 text-[11px] font-mono">0 Posts Monitored</span>
+            </div>
+            <div id="founderDeptSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
+            <form id="founderBroadcastForm" class="flex flex-col sm:flex-row gap-2 text-xs">
+              <input id="founderBroadcastInput" required placeholder="Broadcast Founder directive to all departments..." class="flex-1 bg-slate-950 border border-amber-400/40 rounded-xl px-3 py-2 text-white" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold">Broadcast Directive</button>
+            </form>
+          </div>
+
+          <!-- Inbuilt Social Media & Departmental Interaction Hub -->
+          <div class="grid lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 p-5 rounded-2xl bg-panel2/80 border border-cyan-400/25 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-cyan-300">Share Idea, Voice or Research</h4>
+                <span class="text-[10px] text-slate-400">Open Departmental Feed</span>
+              </div>
+              <form id="socialPostForm" class="space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="socialAuthorInput" placeholder="Your Name (auto if logged in)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                  <select id="socialDeptSelect" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-200"></select>
+                </div>
+                <textarea id="socialPostText" rows="3" required placeholder="Share future-growth ideas, engineering updates, or Scholar novelty findings..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400"></textarea>
+                <div class="flex flex-wrap gap-2">
+                  <button id="socialVoiceBtn" type="button" class="px-3 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 font-semibold">Voice Speak</button>
+                  <button id="attachLatestScholarBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-semibold">Attach Scholar Lab</button>
+                  <button type="submit" class="flex-1 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold">Post to Feed</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="lg:col-span-7 p-5 rounded-2xl bg-slate-950/75 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-sm font-bold text-white">Departmental Social Stream</h4>
+                <select id="socialFilterDept" class="bg-panel2 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-200">
+                  <option value="all">All Departments</option>
+                </select>
+              </div>
+              <div id="socialFeedList" class="space-y-3 max-h-96 overflow-y-auto pr-1 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW: GOOGLE SCHOLAR & NOVELTY IDEOLOGY LAB ==================== -->
     <section id="view-scholar" class="app-view hidden space-y-6">
       <div class="glass glow-border rounded-3xl p-6 sm:p-8 space-y-6">
@@ -499,12 +748,40 @@
           </button>
         </form>
 
-        <!-- Direct Database Deep-Links -->
-        <div id="scholarExternalLinks" class="flex flex-wrap gap-2 text-xs">
-          <a id="linkGScholar" href="https://scholar.google.com/scholar?q=autonomous+robotics+langgraph" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-panel2 hover:bg-cyan-500/15 border border-slate-700 text-cyan-200">Google Scholar ↗</a>
-          <a id="linkArxiv" href="https://arxiv.org/search/?query=autonomous+robotics&amp;searchtype=all" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-panel2 hover:bg-emerald-500/15 border border-slate-700 text-emerald-200">arXiv Preprints ↗</a>
-          <a id="linkOpenAlex" href="https://openalex.org/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-panel2 hover:bg-amber-500/15 border border-slate-700 text-amber-200">OpenAlex Database ↗</a>
-          <a id="linkPatents" href="https://patents.google.com/?q=autonomous+robotics+ai" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-panel2 hover:bg-cyan-500/15 border border-slate-700 text-cyan-200">Google Patents ↗</a>
+        <!-- External Research Browsing Strip -->
+        <div id="scholarExternalLinks" class="space-y-2.5">
+          <div class="flex flex-wrap gap-2 text-xs">
+            <a id="linkGScholar" href="https://scholar.google.com/scholar?q=autonomous+robotics+langgraph" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-panel2 hover:bg-amber-500/15 border border-slate-700 text-amber-200">Google Scholar ↗</a>
+            <a id="linkArxiv" href="https://arxiv.org/search/?query=autonomous+robotics&amp;searchtype=all" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-panel2 hover:bg-cyan-500/15 border border-slate-700 text-cyan-200">arXiv Preprints ↗</a>
+            <a id="linkOpenAlex" href="https://openalex.org/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-panel2 hover:bg-amber-500/15 border border-slate-700 text-amber-200">OpenAlex ↗</a>
+            <a id="linkPatents" href="https://patents.google.com/?q=autonomous+robotics+ai" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-panel2 hover:bg-emerald-500/15 border border-slate-700 text-emerald-200">Google Patents ↗</a>
+            <a id="linkSemantic" href="https://www.semanticscholar.org/search?q=autonomous+robotics" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-panel2 hover:bg-cyan-500/15 border border-slate-700 text-cyan-200">Semantic Scholar ↗</a>
+            <a id="linkPubmed" href="https://pubmed.ncbi.nlm.nih.gov/?term=robotics+bci" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-panel2 hover:bg-emerald-500/15 border border-slate-700 text-emerald-200">PubMed ↗</a>
+            <a id="linkIeee" href="https://ieeexplore.ieee.org/search/searchresult.jsp?queryText=humanoid+robotics" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-panel2 hover:bg-amber-500/15 border border-slate-700 text-amber-200">IEEE Xplore ↗</a>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="externalBrowseUrl" type="url" placeholder="External Research URL (e.g., https://arxiv.org/abs/2401.00001)" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            <button id="externalBrowseBtn" type="button" class="px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-semibold">Browse &amp; Cite Source</button>
+          </div>
+        </div>
+
+        <!-- Freemium Multi-Format Export Bar -->
+        <div class="p-4 rounded-2xl bg-slate-950/70 border border-amber-400/25 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="text-xs font-bold text-amber-300">Freemium Report Export Studio</div>
+            <div class="text-[11px] text-slate-400">Free: TXT, MD, JSON • Pro Preview: PDF, DOCX, CSV, BibTeX, HTML</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <button type="button" data-export-fmt="txt" class="scholar-export-btn px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-semibold">Free .TXT</button>
+            <button type="button" data-export-fmt="md" class="scholar-export-btn px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-semibold">Free .MD</button>
+            <button type="button" data-export-fmt="json" class="scholar-export-btn px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-semibold">Free .JSON</button>
+            <button type="button" data-export-fmt="pdf" class="scholar-export-btn px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 font-semibold">Pro .PDF</button>
+            <button type="button" data-export-fmt="docx" class="scholar-export-btn px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 font-semibold">Pro .DOCX</button>
+            <button type="button" data-export-fmt="csv" class="scholar-export-btn px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 font-semibold">Pro .CSV</button>
+            <button type="button" data-export-fmt="bib" class="scholar-export-btn px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 font-semibold">Pro .BIB</button>
+            <button type="button" data-export-fmt="html" class="scholar-export-btn px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 font-semibold">Pro .HTML</button>
+            <button type="button" id="shareScholarToSocialBtn" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-200 font-semibold">Share to Social Hub</button>
+          </div>
         </div>
 
         <div class="grid lg:grid-cols-12 gap-5">
@@ -1342,7 +1619,7 @@
 
     // Router
     const VIEW_TITLES = {
-      home: 'Home', studio: 'AI Studio & Live Voice', scholar: 'Scholar & Novelty Lab', sql: '10T SQL & Compression',
+      home: 'Home', robotics: 'Robotics Hub', studio: 'AI Studio & Live Voice', scholar: 'Scholar & Novelty Lab', sql: '10T SQL & Compression',
       satellite: 'Satellite Globe', currency: 'Currency & VPK Pay', solver: 'Real-World Problem Solver',
       billing: 'Freemium Model & Billing', blogs: 'Blogs', security: 'Quantum Security & Monitor',
       vault: 'Cloud Vault', about: 'About & Founder', faqs: 'FAQs', privacy: 'Privacy Policy',
@@ -1374,6 +1651,7 @@
       if (viewId === 'satellite') setTimeout(initSatelliteMap, 80);
       if (viewId === 'currency') setTimeout(drawFxChart, 80);
       if (viewId === 'solver') setTimeout(() => { solveIK(); solvePID(); }, 80);
+      if (viewId === 'robotics') setTimeout(() => { if (window.__renderRobotics) window.__renderRobotics(); }, 40);
     }
 
     function openModuleInNewTab(viewId) {
@@ -1400,7 +1678,14 @@
     document.getElementById('menuOpenBtn').addEventListener('click', openDrawer);
     document.getElementById('menuCloseBtn').addEventListener('click', closeDrawer);
     backdrop.addEventListener('click', closeDrawer);
-    document.getElementById('heroMenuHintBtn').addEventListener('click', openDrawer);
+    const heroAboutFounderBtn = document.getElementById('heroAboutFounderBtn');
+    if (heroAboutFounderBtn) heroAboutFounderBtn.addEventListener('click', () => {
+      showView('about');
+      setTimeout(() => {
+        const f = document.getElementById('founder');
+        if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    });
 
     // Modal
     const modalOverlay = document.getElementById('modalOverlay');
@@ -1415,10 +1700,10 @@
 
     // Auto-Update Engine Modal
     document.getElementById('autoUpdateBtn').addEventListener('click', () => {
-      openModal('Dynamic Auto-Update Engine (v8.0)', `
+      openModal('Dynamic Auto-Update Engine (v9.0)', `
         <div class="space-y-3 text-xs">
           <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/35 text-emerald-200">
-            <strong>Status: Up to Date (v8.0.0)</strong> — Checking AI model presets, FX rates, OpenAlex API schema, and security policy signatures automatically.
+            <strong>Status: Up to Date (v9.0.0)</strong> — Checking AI model presets, FX rates, OpenAlex API schema, and security policy signatures automatically.
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div class="p-2.5 rounded-lg bg-panel2 border border-slate-700">LangGraph Core: <span class="text-cyan-300 font-semibold">v5-Node</span></div>
@@ -1430,8 +1715,8 @@
         </div>
       `);
       document.getElementById('checkNowUpdateBtn').addEventListener('click', () => {
-        document.getElementById('coreUpdateStatus').textContent = 'Auto-Update: Verified';
-        toast('All modules verified current (v8.0).', 'success');
+        document.getElementById('coreUpdateStatus').textContent = 'Auto-Update: v9.0 Live';
+        toast('All modules verified current (v9.0).', 'success');
         closeModal();
       });
     });
@@ -1449,59 +1734,141 @@
     // -------------------- Registration (Full PDF Fields + OTP Demo + QR Virtual ID) --------------------
     function refreshAuthButton() {
       const u = safeStorage.get(YantraAPI.userKey, null);
-      document.getElementById('openRegModalBtn').textContent = u ? `ID: ${u.name.split(' ')[0]}` : 'Register / ID';
+      const btn = document.getElementById('openRegModalBtn');
+      if (btn) btn.textContent = u ? `ID: ${u.name.split(' ')[0]}` : 'Login / ID';
+      const authorInp = document.getElementById('socialAuthorInput');
+      if (authorInp && u && !authorInp.value) authorInp.value = u.name;
     }
 
-    document.getElementById('openRegModalBtn').addEventListener('click', () => {
+    function openAuthModal(defaultTab = 'login') {
       const u = safeStorage.get(YantraAPI.userKey, null);
-      if (u) {
-        openModal('CHAVPK Robotics Virtual ID Card', `
-          <div class="p-5 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/15 border border-cyan-400/40 flex flex-wrap items-center justify-between gap-4">
-            <div class="space-y-1">
-              <div class="text-[11px] text-amber-300 font-semibold">Pre-Registration Virtual ID (Not Registered Entity)</div>
-              <div class="text-xl font-extrabold text-white">${escapeHtml(u.name)}</div>
-              <div class="text-xs text-cyan-200">${escapeHtml(u.department)}</div>
-              <div class="text-[11px] font-mono text-slate-300">ID: ${escapeHtml(u.idHash)}</div>
-            </div>
-            <svg width="76" height="76" viewBox="0 0 76 76" class="bg-white p-1.5 rounded-lg shrink-0" aria-label="QR Code">
-              <rect x="4" y="4" width="22" height="22" fill="#060a12"/><rect x="8" y="8" width="14" height="14" fill="#fff"/><rect x="11" y="11" width="8" height="8" fill="#060a12"/>
-              <rect x="50" y="4" width="22" height="22" fill="#060a12"/><rect x="54" y="8" width="14" height="14" fill="#fff"/><rect x="57" y="11" width="8" height="8" fill="#060a12"/>
-              <rect x="4" y="50" width="22" height="22" fill="#060a12"/><rect x="8" y="54" width="14" height="14" fill="#fff"/><rect x="11" y="57" width="8" height="8" fill="#060a12"/>
-              <rect x="32" y="12" width="10" height="10" fill="#060a12"/><rect x="32" y="32" width="12" height="12" fill="#0891b2"/><rect x="48" y="38" width="18" height="8" fill="#060a12"/>
-              <rect x="32" y="52" width="16" height="16" fill="#060a12"/><rect x="56" y="56" width="14" height="14" fill="#10b981"/>
-            </svg>
-          </div>
-          <button id="logoutBtn" type="button" class="w-full py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">Sign Out</button>
-        `);
-        document.getElementById('logoutBtn').addEventListener('click', () => { safeStorage.set(YantraAPI.userKey, null); refreshAuthButton(); closeModal(); toast('Signed out.'); });
-        return;
-      }
-
+      const startTab = u ? 'idcard' : defaultTab;
       const deptOpts = PDF_DEPARTMENTS.map(d => `<option>${escapeHtml(d.name)}</option>`).join('');
-      openModal('New User Registration — OTP &amp; Passkey (PDF Format)', `
-        <p class="text-[11px] text-amber-300">Demo local registration only — do not enter real Aadhaar, PAN, or bank numbers.</p>
-        <form id="pdfRegForm" class="space-y-3 text-xs">
-          <div class="grid sm:grid-cols-2 gap-2.5">
-            <input id="regName" required placeholder="Full Name" class="bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-            <input id="regEmail" required type="email" placeholder="Email / Username" class="bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-            <input id="regPass" required type="password" minlength="8" placeholder="Password (min 8 chars)" class="bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-            <input id="regCity" placeholder="City / State / PIN" class="bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+
+      openModal('CHAVPK Account — Login, Sign Up & Virtual ID', `
+        <div class="space-y-4 text-xs">
+          <div class="flex gap-1.5 p-1 rounded-xl bg-slate-950 border border-slate-800">
+            <button type="button" data-auth-tab="login" class="auth-tab-btn flex-1 py-1.5 rounded-lg border border-transparent font-semibold text-slate-300">Sign In</button>
+            <button type="button" data-auth-tab="signup" class="auth-tab-btn flex-1 py-1.5 rounded-lg border border-transparent font-semibold text-slate-300">Sign Up</button>
+            <button type="button" data-auth-tab="idcard" class="auth-tab-btn flex-1 py-1.5 rounded-lg border border-transparent font-semibold text-slate-300">Virtual ID</button>
           </div>
-          <select id="regDept" class="w-full bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white">${deptOpts}</select>
-          <div class="flex gap-2">
-            <input id="regOtp" placeholder="6-digit OTP (click Send)" class="flex-1 bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono" />
-            <button id="sendOtpBtn" type="button" class="px-3 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">Send 5s OTP</button>
+
+          <div id="auth-pane-login" class="auth-pane space-y-3">
+            <form id="fullLoginForm" class="space-y-2.5">
+              <input id="loginIdInput" required placeholder="Email, Mobile, or Virtual ID Hash" class="w-full bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+              <input id="loginPassInput" required type="password" placeholder="Password or Passkey" class="w-full bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold">Sign In to Workspace</button>
+            </form>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button id="demoFounderLoginBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">Demo: Founder</button>
+              <button id="demoEngLoginBtn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">Demo: Engineer</button>
+              <button id="forgotPassBtn" type="button" class="text-[11px] text-slate-400 hover:text-cyan-300 underline">Forgot Passkey?</button>
+            </div>
+            <div id="forgotPassBox" class="hidden p-3 rounded-xl bg-slate-950 border border-cyan-400/25 space-y-2">
+              <div class="text-[11px] text-cyan-200">Local Demo Recovery: Enter your registered email to issue a reset OTP.</div>
+              <div class="flex gap-2">
+                <input id="forgotEmailInp" placeholder="Registered email" class="flex-1 bg-panel2 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+                <button id="sendResetOtpBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Send Reset</button>
+              </div>
+            </div>
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold">Create Virtual ID &amp; Save</button>
-        </form>
+
+          <div id="auth-pane-signup" class="auth-pane hidden space-y-3">
+            <p class="text-[11px] text-amber-300">Demo local registration only — do not enter real Aadhaar, PAN, or bank numbers.</p>
+            <form id="pdfRegForm" class="space-y-2.5">
+              <div class="grid sm:grid-cols-2 gap-2">
+                <input id="regName" required placeholder="Full Name" class="bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                <input id="regEmail" required type="email" placeholder="Email / Username" class="bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                <input id="regPass" required type="password" minlength="8" placeholder="Password (min 8 chars)" class="bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                <input id="regCity" placeholder="City / State / PIN" class="bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+              </div>
+              <select id="regDept" class="w-full bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white">${deptOpts}</select>
+              <div class="flex gap-2">
+                <input id="regOtp" placeholder="6-digit OTP (click Send)" class="flex-1 bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono" />
+                <button id="sendOtpBtn" type="button" class="px-3 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">Send 5s OTP</button>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold">Create Virtual ID &amp; Save</button>
+            </form>
+          </div>
+
+          <div id="auth-pane-idcard" class="auth-pane hidden space-y-3">
+            ${u ? `
+              <div class="p-5 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/15 border border-cyan-400/40 flex flex-wrap items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="text-[11px] text-amber-300 font-semibold">Pre-Registration Virtual ID (Not Registered Entity)</div>
+                  <div class="text-xl font-extrabold text-white">${escapeHtml(u.name)}</div>
+                  <div class="text-xs text-cyan-200">${escapeHtml(u.department)}</div>
+                  <div class="text-[11px] font-mono text-slate-300">ID: ${escapeHtml(u.idHash)}</div>
+                </div>
+                <svg width="76" height="76" viewBox="0 0 76 76" class="bg-white p-1.5 rounded-lg shrink-0" aria-label="QR Code">
+                  <rect x="4" y="4" width="22" height="22" fill="#060a12"/><rect x="8" y="8" width="14" height="14" fill="#fff"/><rect x="11" y="11" width="8" height="8" fill="#060a12"/>
+                  <rect x="50" y="4" width="22" height="22" fill="#060a12"/><rect x="54" y="8" width="14" height="14" fill="#fff"/><rect x="57" y="11" width="8" height="8" fill="#060a12"/>
+                  <rect x="4" y="50" width="22" height="22" fill="#060a12"/><rect x="8" y="54" width="14" height="14" fill="#fff"/><rect x="11" y="57" width="8" height="8" fill="#060a12"/>
+                  <rect x="32" y="12" width="10" height="10" fill="#060a12"/><rect x="32" y="32" width="12" height="12" fill="#0891b2"/><rect x="48" y="38" width="18" height="8" fill="#060a12"/>
+                  <rect x="32" y="52" width="16" height="16" fill="#060a12"/><rect x="56" y="56" width="14" height="14" fill="#10b981"/>
+                </svg>
+              </div>
+              <button id="logoutBtn" type="button" class="w-full py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">Sign Out</button>
+            ` : `<div class="p-4 rounded-xl bg-panel2 border border-slate-700 text-slate-300">No active Virtual ID. Sign in or create an account in the Sign Up tab.</div>`}
+          </div>
+        </div>
       `);
+
+      const switchTab = t => {
+        document.querySelectorAll('.auth-pane').forEach(p => p.classList.add('hidden'));
+        document.querySelectorAll('.auth-tab-btn').forEach(b => b.classList.toggle('modal-tab-active', b.dataset.authTab === t));
+        const pane = document.getElementById(`auth-pane-${t}`);
+        if (pane) pane.classList.remove('hidden');
+      };
+      document.querySelectorAll('.auth-tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.authTab)));
+      switchTab(startTab);
+
+      document.getElementById('forgotPassBtn')?.addEventListener('click', () => {
+        document.getElementById('forgotPassBox')?.classList.toggle('hidden');
+      });
+      document.getElementById('sendResetOtpBtn')?.addEventListener('click', () => {
+        const otp = String(Math.floor(100000 + Math.random() * 900000));
+        toast(`Demo recovery OTP sent: ${otp}`, 'success');
+      });
+
+      document.getElementById('demoFounderLoginBtn')?.addEventListener('click', async () => {
+        const idHash = (await sha256Hex('HARSHUL_FOUNDER_DEMO')).slice(0, 18).toUpperCase();
+        safeStorage.set(YantraAPI.userKey, { name: 'Harshul Aggarwal', email: 'founder@chavpk.local', department: 'CEO (Founder Oversight)', role: 'founder', passHash: 'DEMO', idHash });
+        await YantraAPI.addBlock('LOGIN_DEMO_FOUNDER: Harshul Aggarwal');
+        refreshAuthButton(); closeModal(); toast('Signed in as Founder (Demo).', 'success');
+      });
+      document.getElementById('demoEngLoginBtn')?.addEventListener('click', async () => {
+        const idHash = (await sha256Hex('ROBOTICS_ENG_DEMO')).slice(0, 18).toUpperCase();
+        safeStorage.set(YantraAPI.userKey, { name: 'Aarav Sharma', email: 'aarav.robotics@chavpk.local', department: 'R&D (Research & Dev)', role: 'engineer', passHash: 'DEMO', idHash });
+        await YantraAPI.addBlock('LOGIN_DEMO_ENGINEER: Aarav Sharma');
+        refreshAuthButton(); closeModal(); toast('Signed in as Robotics Engineer (Demo).', 'success');
+      });
+
+      document.getElementById('fullLoginForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const idVal = document.getElementById('loginIdInput').value.trim();
+        const passVal = document.getElementById('loginPassInput').value;
+        const stored = safeStorage.get(YantraAPI.userKey, null);
+        if (stored && (stored.email === idVal || stored.idHash === idVal)) {
+          const check = await sha256Hex('CHAVPK_ROB_SALT:' + passVal);
+          if (stored.passHash === 'DEMO' || stored.passHash === check) {
+            refreshAuthButton(); closeModal(); toast(`Welcome back, ${stored.name}!`, 'success'); return;
+          }
+        }
+        const idHash = (await sha256Hex(idVal + Date.now())).slice(0, 18).toUpperCase();
+        const displayName = idVal.includes('@') ? idVal.split('@')[0] : idVal;
+        safeStorage.set(YantraAPI.userKey, { name: displayName, email: idVal, department: 'R&D (Research & Dev)', role: 'member', passHash: await sha256Hex('CHAVPK_ROB_SALT:' + passVal), idHash });
+        await YantraAPI.addBlock(`LOGIN_SESSION: ${displayName}`);
+        refreshAuthButton(); closeModal(); toast(`Signed in as ${displayName} (Demo).`, 'success');
+      });
+
       let issuedOtp = '';
-      document.getElementById('sendOtpBtn').addEventListener('click', () => {
+      document.getElementById('sendOtpBtn')?.addEventListener('click', () => {
         issuedOtp = String(Math.floor(100000 + Math.random() * 900000));
         document.getElementById('regOtp').value = issuedOtp;
         toast(`Demo OTP generated within 5s: ${issuedOtp}`, 'success');
       });
-      document.getElementById('pdfRegForm').addEventListener('submit', async e => {
+      document.getElementById('pdfRegForm')?.addEventListener('submit', async e => {
         e.preventDefault();
         const name = document.getElementById('regName').value.trim();
         const email = document.getElementById('regEmail').value.trim();
@@ -1512,7 +1879,14 @@
         await YantraAPI.addBlock(`REG_VIRTUAL_ID: ${name} (${department})`);
         refreshAuthButton(); closeModal(); toast(`Virtual ID created for ${name}!`, 'success');
       });
-    });
+
+      document.getElementById('logoutBtn')?.addEventListener('click', () => {
+        safeStorage.set(YantraAPI.userKey, null);
+        refreshAuthButton(); closeModal(); toast('Signed out.');
+      });
+    }
+
+    document.getElementById('openRegModalBtn').addEventListener('click', () => openAuthModal('login'));
 
     // -------------------- Enterprise Access Modals (All 18 PDF Depts) --------------------
     document.getElementById('openFounderAdminBtn').addEventListener('click', () => {
@@ -1664,6 +2038,13 @@
         <p class="text-xs text-slate-200 leading-relaxed"><strong>Transform-Lives Assessment:</strong> Combining clear robotics/AI specificity with lower prior-art citation saturation indicates promising differentiation for real-world automation, education, or edge safety deployments.</p>
         <p class="text-[11px] text-slate-400"><strong>Recommended Next Steps:</strong> Cross-check claims on Google Patents &amp; IP India before filing; define measurable accuracy, latency, and energy-efficiency benchmarks to strengthen patentability.</p>
       `;
+      window.__lastScholarReport = { query: q, novelty, impact: novelty >= 75 ? 'High' : 'Moderate', source: sourceLabel, papers, timestamp: new Date().toISOString() };
+      const claimHtml = `
+        <div class="pt-2 border-t border-slate-800 space-y-1.5 text-[11px]">
+          <div class="font-bold text-cyan-300">Patent Claim Draft Starter</div>
+          <div class="p-2.5 rounded-lg bg-slate-950/75 text-slate-300 font-mono">1. An autonomous system for "${escapeHtml(q.slice(0, 56))}", comprising an adaptive agentic controller, sensor fusion interface, and verifiable safety telemetry ledger.</div>
+        </div>`;
+      document.getElementById('noveltyReportBox').insertAdjacentHTML('beforeend', claimHtml);
       await YantraAPI.addBlock(`SCHOLAR_NOVELTY_CHECK: ${q.slice(0, 32)} (${novelty}/100)`);
     });
 
@@ -2037,6 +2418,687 @@
         showView(vp && VIEW_TITLES[vp] ? vp : 'home', false);
       } catch { showView('home', false); }
     })();
+
+    // ==================== v9.0 UPGRADE: TURBO MODE, ROBOTICS HUB, SOCIAL, BCCI/NEURAL LINK, CONNECTORS, GITHUB/LOCAL ATTACH & FREEMIUM EXPORT ====================
+    const CONNECTORS_KEY = 'chavpk_rob_connectors_v1';
+    const ATTACH_KEY = 'chavpk_rob_attached_v1';
+    const SOCIAL_KEY = 'chavpk_rob_social_v1';
+    const AUTO_TASKS_KEY = 'chavpk_rob_autotasks_v1';
+    const TURBO_KEY = 'chavpk_rob_turbo_v1';
+
+    const DEFAULT_CONNECTORS = [
+      { id: 'github', name: 'GitHub REST API', cat: 'Code', desc: 'Attach public repositories, branches, trees & READMEs', active: true, endpoint: 'https://api.github.com' },
+      { id: 'openalex', name: 'OpenAlex Academic', cat: 'Research', desc: 'Live open-access scholarly graph & citations', active: true, endpoint: 'https://api.openalex.org' },
+      { id: 'gscholar', name: 'Google Scholar Bridge', cat: 'Research', desc: 'External search & novelty verification links', active: true, endpoint: 'https://scholar.google.com' },
+      { id: 'arxiv', name: 'arXiv Preprints', cat: 'Research', desc: 'Robotics, AI & control systems preprint feeds', active: true, endpoint: 'https://arxiv.org' },
+      { id: 'gdrive', name: 'Google Drive', cat: 'Storage', desc: 'Sync research specs & CAD blueprints', active: false, endpoint: 'OAuth Connector (Demo)' },
+      { id: 'hf', name: 'Hugging Face Hub', cat: 'AI Models', desc: 'Pull VLA, SLAM & LLM model cards', active: false, endpoint: 'https://huggingface.co' },
+      { id: 'ros2', name: 'ROS2 Humble/Jazzy Bridge', cat: 'Robotics', desc: 'DDS topic telemetry & nav2 goal relay', active: false, endpoint: 'ws://ros2-bridge.example' },
+      { id: 'mqtt', name: 'MQTT / IoT Broker', cat: 'Hardware', desc: 'Low-latency sensor stream & actuator commands', active: false, endpoint: 'wss://mqtt-broker.example' },
+      { id: 'webhook', name: 'Custom Webhooks', cat: 'Automation', desc: 'Trigger CI/CD & alert pipelines on events', active: false, endpoint: 'https://hooks.example.com' },
+      { id: 'slack', name: 'Slack / Discord', cat: 'Comms', desc: 'Department alerts & incident escalation', active: false, endpoint: 'Webhook URL' },
+      { id: 'supabase', name: 'Supabase / Firebase', cat: 'Database', desc: 'Cloud state sync & realtime feeds', active: false, endpoint: 'Project Endpoint' },
+      { id: 'ollama', name: 'Local Ollama / LM Studio', cat: 'AI Models', desc: 'On-device private LLM inference bridge', active: false, endpoint: 'Local Endpoint' },
+      { id: 'notion', name: 'Notion Workspace', cat: 'Docs', desc: 'Publish lab notes & sprint trackers', active: false, endpoint: 'Integration Token' },
+      { id: 'jira', name: 'Jira / Linear', cat: 'Ops', desc: 'Track robotics hardware & firmware tickets', active: false, endpoint: 'Workspace URL' }
+    ];
+
+    const ROBOTICS_TECH = {
+      software: [
+        { title: 'ROS2 & Middleware', tag: 'DDS / rclpy', desc: 'Node graphs, lifecycle management, real-time executors, and TF2 coordinate transforms.' },
+        { title: 'Simulation & Digital Twins', tag: 'Gazebo / Isaac Sim', desc: 'Physics-accurate virtual commissioning, synthetic sensor generation, and domain randomization.' },
+        { title: 'Computer Vision & SLAM', tag: 'OpenCV / ORB-SLAM3', desc: 'Visual-inertial odometry, 3D semantic occupancy mapping, and pose estimation.' },
+        { title: 'Motion Planning & Kinematics', tag: 'MoveIt2 / IK', desc: 'Collision-free RRT* trajectories, whole-body inverse kinematics, and MPC stabilization.' },
+        { title: 'Embedded Firmware & RTOS', tag: 'FreeRTOS / Zephyr', desc: 'Deterministic motor-control loops, DMA sensor capture, and OTA bootloader safety.' },
+        { title: 'Agentic AI & Control', tag: 'LangGraph DAG', desc: '5-node planner-verifier-executor loop driving autonomous task orchestration & BCCI fusion.' }
+      ],
+      hardware: [
+        { title: 'Actuators & Servo Motors', tag: 'BLDC / Harmonic', desc: 'Quasi-direct-drive motors, planetary gearboxes, torque control, and regenerative braking.' },
+        { title: 'Sensors & LiDAR / IMU', tag: '3D LiDAR / 6-DOF', desc: 'Solid-state LiDAR, stereo depth cameras, tactile force-torque cells, and Kalman-fused IMUs.' },
+        { title: 'Microcontrollers & Edge Compute', tag: 'Jetson / STM32', desc: 'GPU-accelerated inference modules paired with dual-core safety MCUs and FPGA accelerators.' },
+        { title: 'Power Systems & BMS', tag: 'LiFePO4 / Smart BMS', desc: 'High-discharge battery packs, thermal runaway protection, and hot-swap charging docks.' },
+        { title: 'Chassis & End-Effectors', tag: 'Carbon / CNC 7075', desc: 'Lightweight topology-optimized frames, adaptive grippers, and modular quick-change wrists.' },
+        { title: 'PCB & Wiring / CAN Bus', tag: 'CAN-FD / EtherCAT', desc: 'EMI-shielded harnesses, redundant power buses, and deterministic industrial fieldbuses.' }
+      ],
+      humanoid: [
+        { title: 'Bipedal Locomotion & Balance', tag: 'ZMP / RL Gait', desc: 'Dynamic walking, push recovery, stair climbing, and uneven-terrain footstep planning.' },
+        { title: 'Dexterous Hands & Tactile Sensing', tag: '16-DOF / Skin', desc: 'Anthropomorphic multi-finger manipulation with slip detection and soft pressure arrays.' },
+        { title: 'Whole-Body Control', tag: 'QP / MPC', desc: 'Simultaneous arm manipulation and torso stabilization under dynamic external loads.' },
+        { title: 'Human-Robot Interaction', tag: 'Speech / Gaze', desc: 'Multimodal intent understanding, compliant collaboration, and natural prosody dialogue.' },
+        { title: 'Neuromorphic & Edge Vision', tag: 'Event Cam / SNN', desc: 'Sub-millisecond event-driven obstacle tracking and low-power spatial awareness.' },
+        { title: 'Structural Materials & Actuation', tag: 'Ti / Linear Ball', desc: 'High power-to-weight joints, tendon-driven ankles, and acoustic damping shells.' }
+      ]
+    };
+
+    let turboState = safeStorage.get(TURBO_KEY, { mode: 'manual', active: false, autoApprove: false, safetyGuard: true });
+    let connectorsState = safeStorage.get(CONNECTORS_KEY, DEFAULT_CONNECTORS);
+    let attachedItems = safeStorage.get(ATTACH_KEY, []);
+    let socialPosts = safeStorage.get(SOCIAL_KEY, [
+      { id: 'p1', author: 'Harshul Aggarwal', dept: 'CEO', role: 'founder', time: 'Just now', text: 'Welcome to the CHAVPK Robotics Research & Social Hub. Departments can share ideas, voice updates, and Scholar Lab novelty reports here. Continuous background adaptive training monitors cross-team insights.', likes: 12, replies: ['R&D: Excited to test the Turbo autonomous mission queue!'] },
+      { id: 'p2', author: 'R&D Robotics Team', dept: 'R&D', role: 'team', time: '12m ago', text: 'Completed inverse kinematics benchmark for HUMANOID-MK1 wrist actuators with 1.8 ms BCCI calibration pulse.', likes: 7, replies: [] },
+      { id: 'p3', author: 'Data Science Lead', dept: 'Data Scientist', role: 'team', time: '28m ago', text: 'Lossless telemetry compression reduced 10T SQL staging snapshots by 64% while preserving exact checksum fidelity.', likes: 5, replies: [] }
+    ]);
+    let autoTasks = safeStorage.get(AUTO_TASKS_KEY, [
+      { id: 't1', title: 'Run 3D LiDAR SLAM calibration sweep', unit: 'AMR-SCOUT-04', status: 'queued' },
+      { id: 't2', title: 'Validate bipedal push-recovery RL policy', unit: 'HUMANOID-MK1', status: 'queued' },
+      { id: 't3', title: 'Sync telemetry checksums to 10T SQL ledger', unit: 'ARM-01 (Jagadhri Lab)', status: 'queued' }
+    ]);
+    let autoInterval = null;
+    let trainingEpoch = 124;
+
+    function syncHeaderBadges() {
+      const activeConn = connectorsState.filter(c => c.active).length;
+      const elConn = document.getElementById('headerConnectorCount');
+      const heroConn = document.getElementById('heroConnPill');
+      if (elConn) elConn.textContent = String(activeConn);
+      if (heroConn) heroConn.textContent = `Connectors: ${activeConn} Active`;
+
+      const elAtt = document.getElementById('headerAttachCount');
+      const heroAtt = document.getElementById('heroAttachPill');
+      if (elAtt) elAtt.textContent = String(attachedItems.length);
+      if (heroAtt) heroAtt.textContent = `Context: ${attachedItems.length} Attached`;
+
+      const tBtn = document.getElementById('turboToggleBtn');
+      const tDot = document.getElementById('turboDot');
+      const tLbl = document.getElementById('turboBtnLabel');
+      const hTurbo = document.getElementById('heroTurboPill');
+      const modeSel = document.getElementById('autoModeLevelSelect');
+      const isTurbo = turboState.mode === 'turbo';
+      if (tBtn) tBtn.classList.toggle('turbo-active', isTurbo || turboState.mode === 'assisted');
+      if (tDot) tDot.className = isTurbo ? 'w-2 h-2 rounded-full bg-amber-300 animate-ping' : (turboState.mode === 'assisted' ? 'w-2 h-2 rounded-full bg-cyan-300 animate-pulse' : 'w-2 h-2 rounded-full bg-slate-500');
+      if (tLbl) tLbl.textContent = isTurbo ? 'Turbo: ON' : (turboState.mode === 'assisted' ? 'Turbo: Assist' : 'Turbo: Off');
+      if (hTurbo) hTurbo.textContent = `Turbo: ${turboState.mode.toUpperCase()}`;
+      if (modeSel) modeSel.value = turboState.mode;
+    }
+
+    function logAuto(msg) {
+      const box = document.getElementById('autoExecutionLog');
+      if (!box) return;
+      const ts = new Date().toLocaleTimeString([], { hour12: false });
+      const row = document.createElement('div');
+      row.textContent = `[${ts}] ${msg}`;
+      box.prepend(row);
+    }
+
+    function openTurboModal() {
+      openModal('Turbo Mode Command Panel (Antigravity IDE Style)', `
+        <div class="space-y-4 text-xs">
+          <p class="text-slate-300">Control autonomous execution across Robotics tasks, Research pipelines, and Agentic AI workflows.</p>
+          <div class="grid grid-cols-3 gap-2">
+            ${['manual', 'assisted', 'turbo'].map(m => `
+              <button type="button" data-set-turbo="${m}" class="turbo-mode-choice p-3 rounded-xl border text-center font-bold transition ${turboState.mode === m ? 'turbo-active' : 'bg-panel2 border-slate-700 text-slate-300'}">
+                <div class="capitalize">${m}</div>
+                <div class="text-[10px] font-normal text-slate-400 mt-0.5">${m === 'manual' ? 'Step approval' : (m === 'assisted' ? 'Safe auto-run' : 'Full autonomy')}</div>
+              </button>
+            `).join('')}
+          </div>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-panel2 border border-slate-700">
+            <span>Safety Interlock Guard (E-Stop Override Protection)</span>
+            <input id="turboSafetyChk" type="checkbox" ${turboState.safetyGuard ? 'checked' : ''} class="accent-emerald-400" />
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-panel2 border border-slate-700">
+            <span>Auto-Approve Verified Mission Steps</span>
+            <input id="turboAutoChk" type="checkbox" ${turboState.autoApprove ? 'checked' : ''} class="accent-amber-400" />
+          </label>
+          <button id="turboLaunchMissionBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-cyan-400 text-slate-950 font-bold">Open Autonomous Robots Queue</button>
+        </div>
+      `);
+      document.querySelectorAll('.turbo-mode-choice').forEach(btn => btn.addEventListener('click', () => {
+        turboState.mode = btn.dataset.setTurbo;
+        turboState.active = turboState.mode === 'turbo';
+        safeStorage.set(TURBO_KEY, turboState);
+        syncHeaderBadges();
+        logAuto(`Turbo mode switched to ${turboState.mode.toUpperCase()}`);
+        toast(`Turbo Mode set to ${turboState.mode.toUpperCase()}.`, 'success');
+        openTurboModal();
+      }));
+      document.getElementById('turboSafetyChk')?.addEventListener('change', e => { turboState.safetyGuard = e.target.checked; safeStorage.set(TURBO_KEY, turboState); });
+      document.getElementById('turboAutoChk')?.addEventListener('change', e => { turboState.autoApprove = e.target.checked; safeStorage.set(TURBO_KEY, turboState); });
+      document.getElementById('turboLaunchMissionBtn')?.addEventListener('click', () => {
+        closeModal();
+        showView('robotics');
+        switchRobTab('autonomous');
+      });
+    }
+
+    function openConnectorsModal() {
+      const rows = connectorsState.map((c, idx) => `
+        <div class="p-3 rounded-xl bg-panel2/90 border ${c.active ? 'border-emerald-400/45' : 'border-slate-700/80'} flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-white truncate">${escapeHtml(c.name)}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300">${escapeHtml(c.cat)}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 truncate">${escapeHtml(c.desc)}</div>
+          </div>
+          <button type="button" data-conn-idx="${idx}" class="conn-toggle-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold ${c.active ? 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-200' : 'bg-slate-800 border border-slate-600 text-slate-300'}">${c.active ? 'Active' : 'Connect'}</button>
+        </div>
+      `).join('');
+      openModal('Connectors Hub — Ecosystem Integrations', `
+        <div class="space-y-3 text-xs">
+          <p class="text-slate-400">Enable or disable external services and robotics bridges. State persists locally in your browser.</p>
+          <div class="max-h-80 overflow-y-auto space-y-2 pr-1">${rows}</div>
+        </div>
+      `);
+      document.querySelectorAll('.conn-toggle-btn').forEach(btn => btn.addEventListener('click', () => {
+        const i = parseInt(btn.dataset.connIdx, 10);
+        connectorsState[i].active = !connectorsState[i].active;
+        safeStorage.set(CONNECTORS_KEY, connectorsState);
+        syncHeaderBadges();
+        toast(`${connectorsState[i].name} ${connectorsState[i].active ? 'connected' : 'disconnected'}.`, 'success');
+        openConnectorsModal();
+      }));
+    }
+
+    function openAttachModal(defaultTab = 'github') {
+      const chipHtml = attachedItems.length ? attachedItems.map((it, i) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-950 border border-cyan-400/30 text-[11px]">
+          <span class="truncate"><strong class="text-cyan-300">${escapeHtml(it.type.toUpperCase())}:</strong> ${escapeHtml(it.name)}</span>
+          <button type="button" data-rm-att="${i}" class="rm-att-btn text-rose-300 hover:text-rose-200 font-bold">✕</button>
+        </div>
+      `).join('') : `<div class="text-[11px] text-slate-500">No repositories or local files attached to AI context yet.</div>`;
+
+      openModal('Attach GitHub Repository & Local Machine (Gemini Helium Style)', `
+        <div class="space-y-4 text-xs">
+          <div class="flex gap-1.5 p-1 rounded-xl bg-slate-950 border border-slate-800">
+            <button type="button" data-att-tab="github" class="att-tab-btn flex-1 py-1.5 rounded-lg border border-transparent font-semibold text-slate-300">GitHub Repository</button>
+            <button type="button" data-att-tab="local" class="att-tab-btn flex-1 py-1.5 rounded-lg border border-transparent font-semibold text-slate-300">Local Machine Folder / Files</button>
+          </div>
+
+          <div id="att-pane-github" class="att-pane space-y-3">
+            <form id="ghAttachForm" class="flex gap-2">
+              <input id="ghRepoInput" required placeholder="owner/repo or https://github.com/owner/repo" class="flex-1 bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">Fetch &amp; Attach</button>
+            </form>
+            <div id="ghPreviewBox" class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300">Enter a public GitHub repository to load metadata, branches, root files, and attach it to Agentic AI context.</div>
+          </div>
+
+          <div id="att-pane-local" class="att-pane hidden space-y-3">
+            <p class="text-[11px] text-slate-400">Attach a local project folder or individual files directly inside your browser (never uploaded to any server).</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="pickLocalDirBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Attach Folder</button>
+              <label class="px-3.5 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold cursor-pointer">
+                Attach Files
+                <input id="localFilesInput" type="file" multiple class="hidden" />
+              </label>
+              <label class="px-3.5 py-2 rounded-xl bg-panel2 border border-slate-700 text-slate-200 font-semibold cursor-pointer">
+                Folder Fallback
+                <input id="localDirFallback" type="file" webkitdirectory multiple class="hidden" />
+              </label>
+            </div>
+            <div id="localTreeBox" class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300 max-h-40 overflow-y-auto">No local folder scanned yet.</div>
+          </div>
+
+          <div class="space-y-1.5 pt-2 border-t border-slate-800">
+            <div class="text-[11px] font-bold text-amber-300">Attached AI Context (${attachedItems.length})</div>
+            <div class="space-y-1.5 max-h-32 overflow-y-auto">${chipHtml}</div>
+          </div>
+        </div>
+      `);
+
+      const sw = t => {
+        document.querySelectorAll('.att-pane').forEach(p => p.classList.add('hidden'));
+        document.querySelectorAll('.att-tab-btn').forEach(b => b.classList.toggle('modal-tab-active', b.dataset.attTab === t));
+        document.getElementById(`att-pane-${t}`)?.classList.remove('hidden');
+      };
+      document.querySelectorAll('.att-tab-btn').forEach(b => b.addEventListener('click', () => sw(b.dataset.attTab)));
+      sw(defaultTab);
+
+      document.querySelectorAll('.rm-att-btn').forEach(b => b.addEventListener('click', () => {
+        attachedItems.splice(parseInt(b.dataset.rmAtt, 10), 1);
+        safeStorage.set(ATTACH_KEY, attachedItems);
+        syncHeaderBadges();
+        openAttachModal(defaultTab);
+      }));
+
+      document.getElementById('ghAttachForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        let raw = document.getElementById('ghRepoInput').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+        const box = document.getElementById('ghPreviewBox');
+        if (!raw.includes('/')) { box.textContent = 'Please use owner/repo format.'; return; }
+        box.textContent = `Fetching ${raw} from GitHub API...`;
+        try {
+          const [metaRes, treeRes] = await Promise.all([
+            fetch(`https://api.github.com/repos/${raw}`),
+            fetch(`https://api.github.com/repos/${raw}/contents`)
+          ]);
+          if (!metaRes.ok) throw new Error('API limit or private repo');
+          const meta = await metaRes.json();
+          const files = treeRes.ok ? await treeRes.json() : [];
+          const fileNames = Array.isArray(files) ? files.slice(0, 12).map(f => f.name) : [];
+          attachedItems.push({ type: 'github', name: meta.full_name || raw, branch: meta.default_branch || 'main', files: fileNames, stars: meta.stargazers_count || 0 });
+          safeStorage.set(ATTACH_KEY, attachedItems);
+          syncHeaderBadges();
+          box.innerHTML = `<div class="text-emerald-300 font-bold">Attached ${escapeHtml(meta.full_name || raw)}</div><div>Branch: ${escapeHtml(meta.default_branch || 'main')} • Stars: ${meta.stargazers_count || 0}</div><div class="mt-1 text-slate-400">Root: ${escapeHtml(fileNames.join(', ') || 'Empty')}</div>`;
+          toast(`Attached GitHub repo ${raw}!`, 'success');
+        } catch {
+          attachedItems.push({ type: 'github', name: raw, branch: 'main', files: ['README.md (offline ref)'] });
+          safeStorage.set(ATTACH_KEY, attachedItems);
+          syncHeaderBadges();
+          box.innerHTML = `<div class="text-amber-300 font-bold">Attached in Offline Reference Mode: ${escapeHtml(raw)}</div><div class="text-slate-400">Live GitHub API was unreachable or rate-limited; repo reference saved to context.</div>`;
+          toast(`Saved ${raw} reference to context.`, 'success');
+        }
+      });
+
+      const handleLocalFileList = files => {
+        const list = Array.from(files || []);
+        if (!list.length) return;
+        const names = list.slice(0, 20).map(f => f.webkitRelativePath || f.name);
+        const label = list[0].webkitRelativePath ? list[0].webkitRelativePath.split('/')[0] + ` (${list.length} files)` : `${list.length} local file(s)`;
+        attachedItems.push({ type: 'local', name: label, files: names });
+        safeStorage.set(ATTACH_KEY, attachedItems);
+        syncHeaderBadges();
+        const tb = document.getElementById('localTreeBox');
+        if (tb) tb.innerHTML = names.map(n => `<div class="font-mono text-[10px] truncate">• ${escapeHtml(n)}</div>`).join('');
+        toast(`Attached ${label} to AI context!`, 'success');
+      };
+      document.getElementById('localFilesInput')?.addEventListener('change', e => handleLocalFileList(e.target.files));
+      document.getElementById('localDirFallback')?.addEventListener('change', e => handleLocalFileList(e.target.files));
+      document.getElementById('pickLocalDirBtn')?.addEventListener('click', async () => {
+        if (window.showDirectoryPicker) {
+          try {
+            const dir = await window.showDirectoryPicker();
+            const entries = [];
+            for await (const [name, handle] of dir.entries()) {
+              entries.push(`${handle.kind === 'directory' ? '[DIR]' : '[FILE]'} ${name}`);
+              if (entries.length >= 25) break;
+            }
+            attachedItems.push({ type: 'local', name: `${dir.name}/ (${entries.length} items)`, files: entries });
+            safeStorage.set(ATTACH_KEY, attachedItems);
+            syncHeaderBadges();
+            const tb = document.getElementById('localTreeBox');
+            if (tb) tb.innerHTML = entries.map(n => `<div class="font-mono text-[10px] truncate">• ${escapeHtml(n)}</div>`).join('');
+            toast(`Attached local folder "${dir.name}"!`, 'success');
+            return;
+          } catch {}
+        }
+        document.getElementById('localDirFallback')?.click();
+      });
+    }
+
+    function switchRobTab(tab) {
+      document.querySelectorAll('.rob-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.rob-tab-btn').forEach(b => b.classList.toggle('rob-tab-active', b.dataset.robTab === tab));
+      document.getElementById(`rob-panel-${tab}`)?.classList.remove('hidden');
+    }
+
+    function renderRoboticsGrids() {
+      const card = (item, color) => `
+        <div class="p-4 rounded-2xl bg-panel2/80 border border-slate-700/80 hover:border-${color}-400/50 transition space-y-2 flex flex-col justify-between">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-white text-sm">${escapeHtml(item.title)}</h4>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-${color}-300 border border-${color}-400/30 shrink-0">${escapeHtml(item.tag)}</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(item.desc)}</p>
+          </div>
+          <button type="button" data-queue-tech="${escapeHtml(item.title)}" class="rob-queue-btn w-full py-1.5 rounded-lg bg-${color}-500/15 hover:bg-${color}-500/25 border border-${color}-400/35 text-${color}-200 text-[11px] font-semibold">Send to Autonomous Queue</button>
+        </div>`;
+      const sw = document.getElementById('robSoftwareGrid');
+      const hw = document.getElementById('robHardwareGrid');
+      const hu = document.getElementById('robHumanoidGrid');
+      if (sw) sw.innerHTML = ROBOTICS_TECH.software.map(i => card(i, 'cyan')).join('');
+      if (hw) hw.innerHTML = ROBOTICS_TECH.hardware.map(i => card(i, 'emerald')).join('');
+      if (hu) hu.innerHTML = ROBOTICS_TECH.humanoid.map(i => card(i, 'amber')).join('');
+      document.querySelectorAll('.rob-queue-btn').forEach(b => b.addEventListener('click', () => {
+        autoTasks.unshift({ id: 't' + Date.now(), title: `Initialize & verify ${b.dataset.queueTech}`, unit: 'ARM-01 (Jagadhri Lab)', status: 'queued' });
+        safeStorage.set(AUTO_TASKS_KEY, autoTasks);
+        renderAutoTasks();
+        logAuto(`Queued mission for ${b.dataset.queueTech}`);
+        toast(`Sent "${b.dataset.queueTech}" to Autonomous Queue!`, 'success');
+      }));
+    }
+
+    function renderAutoTasks() {
+      const box = document.getElementById('autoTaskList');
+      if (!box) return;
+      box.innerHTML = autoTasks.length ? autoTasks.map((t, i) => `
+        <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-semibold text-white truncate">${escapeHtml(t.title)}</div>
+            <div class="text-[10px] text-slate-400">${escapeHtml(t.unit)}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${t.status === 'done' ? 'bg-emerald-500/20 text-emerald-300' : (t.status === 'running' ? 'bg-amber-500/20 text-amber-300 animate-pulse' : 'bg-slate-800 text-slate-300')}">${t.status.toUpperCase()}</span>
+            <button type="button" data-del-task="${i}" class="del-task-btn text-slate-500 hover:text-rose-300">✕</button>
+          </div>
+        </div>
+      `).join('') : `<div class="text-slate-500 p-3">No tasks queued.</div>`;
+      document.querySelectorAll('.del-task-btn').forEach(b => b.addEventListener('click', () => {
+        autoTasks.splice(parseInt(b.dataset.delTask, 10), 1);
+        safeStorage.set(AUTO_TASKS_KEY, autoTasks);
+        renderAutoTasks();
+      }));
+    }
+
+    function runAutoStep() {
+      const next = autoTasks.find(t => t.status === 'queued' || t.status === 'running');
+      const badge = document.getElementById('autoQueueStatusBadge');
+      if (!next) {
+        if (autoInterval) { clearInterval(autoInterval); autoInterval = null; }
+        if (badge) badge.textContent = 'All Completed';
+        logAuto('Mission queue complete.');
+        return;
+      }
+      if (next.status === 'queued') {
+        next.status = 'running';
+        if (badge) badge.textContent = `Running (${turboState.mode.toUpperCase()})`;
+        logAuto(`[${next.unit}] Started: ${next.title}`);
+      } else {
+        next.status = 'done';
+        logAuto(`[${next.unit}] Verified & Done: ${next.title}`);
+        trainingEpoch += 1;
+        updateTrainingStats();
+      }
+      safeStorage.set(AUTO_TASKS_KEY, autoTasks);
+      renderAutoTasks();
+    }
+
+    function updateTrainingStats() {
+      const eLbl = document.getElementById('trainingEpochLabel');
+      const hEp = document.getElementById('heroEpochStat');
+      const bar = document.getElementById('trainingProgressBar');
+      const acc = document.getElementById('trainingConfidence');
+      const loss = Math.max(0.012, (0.045 - (trainingEpoch - 124) * 0.001)).toFixed(3);
+      const pct = Math.min(99, 68 + ((trainingEpoch - 124) * 3) % 31);
+      if (eLbl) eLbl.textContent = `Epoch ${trainingEpoch} • Loss ${loss}`;
+      if (hEp) hEp.textContent = `Epoch ${trainingEpoch}`;
+      if (bar) bar.style.width = `${pct}%`;
+      if (acc) acc.textContent = `${Math.min(99.4, 94.8 + (trainingEpoch - 124) * 0.1).toFixed(1)}% Accuracy`;
+    }
+
+    function renderSocialFeed() {
+      const filter = document.getElementById('socialFilterDept')?.value || 'all';
+      const list = document.getElementById('socialFeedList');
+      const countBadge = document.getElementById('founderPostCountBadge');
+      if (countBadge) countBadge.textContent = `${socialPosts.length} Posts Monitored`;
+      const filtered = filter === 'all' ? socialPosts : socialPosts.filter(p => p.dept === filter);
+      if (!list) return;
+      list.innerHTML = filtered.length ? filtered.map(p => `
+        <div class="p-3.5 rounded-xl bg-panel2/80 border ${p.role === 'founder' ? 'border-amber-400/45' : 'border-slate-800'} space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <strong class="text-white">${escapeHtml(p.author)}</strong>
+              <span class="px-2 py-0.5 rounded-full text-[10px] ${p.role === 'founder' ? 'bg-amber-500/20 text-amber-200 border border-amber-400/40' : 'bg-cyan-500/15 text-cyan-200'}">${escapeHtml(p.dept)}</span>
+            </div>
+            <span class="text-[10px] text-slate-500">${escapeHtml(p.time)}</span>
+          </div>
+          <p class="text-slate-200 leading-relaxed whitespace-pre-wrap">${escapeHtml(p.text)}</p>
+          <div class="flex items-center gap-3 text-[11px] text-slate-400">
+            <button type="button" data-like-id="${escapeHtml(p.id)}" class="social-like-btn hover:text-cyan-300">♥ ${p.likes || 0}</button>
+            <span>${(p.replies || []).length} replies</span>
+          </div>
+        </div>
+      `).join('') : `<div class="p-4 text-slate-500">No posts for this department yet.</div>`;
+
+      document.querySelectorAll('.social-like-btn').forEach(b => b.addEventListener('click', () => {
+        const post = socialPosts.find(x => x.id === b.dataset.likeId);
+        if (post) {
+          post.likes = (post.likes || 0) + 1;
+          safeStorage.set(SOCIAL_KEY, socialPosts);
+          renderSocialFeed();
+        }
+      }));
+
+      const deptSum = document.getElementById('founderDeptSummary');
+      if (deptSum) {
+        const counts = {};
+        socialPosts.forEach(p => { counts[p.dept] = (counts[p.dept] || 0) + 1; });
+        deptSum.innerHTML = Object.entries(counts).slice(0, 8).map(([d, c]) => `<div class="p-2 rounded-lg bg-slate-950/70 border border-slate-800 flex justify-between"><span class="truncate">${escapeHtml(d)}</span><strong class="text-cyan-300">${c}</strong></div>`).join('');
+      }
+    }
+
+    function populateSocialDepts() {
+      const sel = document.getElementById('socialDeptSelect');
+      const flt = document.getElementById('socialFilterDept');
+      if (!sel || !flt || sel.options.length > 0) return;
+      PDF_DEPARTMENTS.forEach(d => {
+        const o1 = document.createElement('option'); o1.value = d.name; o1.textContent = d.name; sel.appendChild(o1);
+        const o2 = document.createElement('option'); o2.value = d.name; o2.textContent = d.name; flt.appendChild(o2);
+      });
+    }
+
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+    }
+
+    function exportScholarReport(fmt) {
+      const rep = window.__lastScholarReport || {
+        query: document.getElementById('scholarQueryInput')?.value.trim() || 'Autonomous Robotics LangGraph Novelty Study',
+        novelty: 84, impact: 'High', source: 'CHAVPK Scholar Studio', timestamp: new Date().toISOString(),
+        papers: [{ title: 'Multi-Agent Robotics Control', year: 2025, cited: 12, url: 'https://openalex.org' }]
+      };
+      const isPro = ['pdf', 'docx', 'csv', 'bib', 'html'].includes(fmt);
+      if (isPro && typeof scholarUnlocked !== 'undefined' && !scholarUnlocked) {
+        openModal('Freemium Pro Export Preview', `
+          <div class="space-y-3 text-xs">
+            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200">
+              <strong>.${fmt.toUpperCase()}</strong> export is part of the Pro Innovator tier. Free exports (.TXT, .MD, .JSON) work immediately.
+            </div>
+            <p class="text-slate-300">Unlock Demo Preview right now to test <strong>.${fmt.toUpperCase()}</strong> export with zero payment required.</p>
+            <button id="unlockAndExportBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-cyan-400 text-slate-950 font-bold">Unlock Demo &amp; Export .${fmt.toUpperCase()}</button>
+          </div>
+        `);
+        document.getElementById('unlockAndExportBtn')?.addEventListener('click', () => {
+          scholarUnlocked = true;
+          const badge = document.getElementById('scholarAccessBadge');
+          if (badge) badge.innerHTML = `<span class="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-semibold">Demo Preview Active</span>`;
+          closeModal();
+          exportScholarReport(fmt);
+        });
+        return;
+      }
+
+      const md = `# CHAVPK Scholar & Novelty Report\n\n- **Query:** ${rep.query}\n- **Novelty Score:** ${rep.novelty}/100\n- **Global Impact Tier:** ${rep.impact}\n- **Source:** ${rep.source}\n- **Generated:** ${rep.timestamp}\n\n## Matched Literature\n${rep.papers.map(p => `- ${p.title} (${p.year}, Citations: ${p.cited}) — ${p.url}`).join('\n')}\n`;
+      if (fmt === 'txt') triggerDownload('chavpk-novelty-report.txt', md.replace(/[#*]/g, ''), 'text/plain;charset=utf-8');
+      else if (fmt === 'md') triggerDownload('chavpk-novelty-report.md', md, 'text/markdown;charset=utf-8');
+      else if (fmt === 'json') triggerDownload('chavpk-novelty-report.json', JSON.stringify(rep, null, 2), 'application/json');
+      else if (fmt === 'csv') triggerDownload('chavpk-novelty-report.csv', 'Title,Year,Citations,URL\n' + rep.papers.map(p => `"${(p.title || '').replace(/"/g, '""')}",${p.year},${p.cited},"${p.url}"`).join('\n'), 'text/csv;charset=utf-8');
+      else if (fmt === 'bib') triggerDownload('chavpk-novelty-refs.bib', rep.papers.map((p, i) => `@article{chavpk_ref_${i + 1},\n  title={${p.title}},\n  year={${p.year}},\n  url={${p.url}}\n}`).join('\n\n'), 'text/plain;charset=utf-8');
+      else if (fmt === 'html') triggerDownload('chavpk-novelty-report.html', `<!doctype html><html><head><meta charset="utf-8"><title>CHAVPK Novelty Report</title></head><body style="font-family:sans-serif;max-width:800px;margin:2rem auto;line-height:1.6"><h1>${escapeHtml(rep.query)}</h1><p><strong>Novelty:</strong> ${rep.novelty}/100 | <strong>Impact:</strong> ${escapeHtml(rep.impact)}</p><ul>${rep.papers.map(p => `<li>${escapeHtml(p.title)} (${p.year}) — ${p.cited} citations</li>`).join('')}</ul></body></html>`, 'text/html;charset=utf-8');
+      else if (fmt === 'docx') triggerDownload('chavpk-novelty-report.doc', `<html><body><h1>CHAVPK Scholar & Novelty Report</h1><p><b>Query:</b> ${escapeHtml(rep.query)}</p><p><b>Novelty:</b> ${rep.novelty}/100 (${escapeHtml(rep.impact)})</p><ul>${rep.papers.map(p => `<li>${escapeHtml(p.title)} (${p.year}) — ${p.cited} citations</li>`).join('')}</ul></body></html>`, 'application/msword');
+      else if (fmt === 'pdf') {
+        const w = window.open('', '_blank', 'width=820,height=640');
+        if (w) {
+          w.document.write(`<!doctype html><html><head><title>CHAVPK Scholar Report PDF</title></head><body style="font-family:sans-serif;padding:24px"><h1>CHAVPK Scholar &amp; Novelty Report</h1><p><b>Idea:</b> ${escapeHtml(rep.query)}</p><p><b>Novelty Score:</b> ${rep.novelty}/100 • <b>Impact:</b> ${escapeHtml(rep.impact)}</p><hr/><ul>${rep.papers.map(p => `<li>${escapeHtml(p.title)} (${p.year}, Citations: ${p.cited})</li>`).join('')}</ul><script>window.onload=()=>window.print();<\/script></body></html>`);
+          w.document.close();
+        } else {
+          toast('Popup blocked — download .HTML or .DOCX instead.', 'error');
+          return;
+        }
+      }
+      toast(`Exported report as .${fmt.toUpperCase()}!`, 'success');
+    }
+
+    // Wire up header & modal buttons
+    document.getElementById('turboToggleBtn')?.addEventListener('click', openTurboModal);
+    document.getElementById('heroTurboPill')?.addEventListener('click', openTurboModal);
+    document.getElementById('robOpenTurboBtn')?.addEventListener('click', openTurboModal);
+    document.getElementById('drawerTurboBtn')?.addEventListener('click', () => { closeDrawer(); openTurboModal(); });
+
+    document.getElementById('openConnectorsBtn')?.addEventListener('click', openConnectorsModal);
+    document.getElementById('heroConnPill')?.addEventListener('click', openConnectorsModal);
+    document.getElementById('drawerConnectorsBtn')?.addEventListener('click', () => { closeDrawer(); openConnectorsModal(); });
+
+    document.getElementById('openWorkspaceAttachBtn')?.addEventListener('click', () => openAttachModal('github'));
+    document.getElementById('heroAttachPill')?.addEventListener('click', () => openAttachModal('github'));
+    document.getElementById('robOpenAttachBtn')?.addEventListener('click', () => openAttachModal('github'));
+    document.getElementById('drawerAttachBtn')?.addEventListener('click', () => { closeDrawer(); openAttachModal('github'); });
+
+    document.getElementById('heroNeuralPill')?.addEventListener('click', () => { showView('robotics'); switchRobTab('research'); });
+
+    document.querySelectorAll('.rob-tab-btn').forEach(b => b.addEventListener('click', () => switchRobTab(b.dataset.robTab)));
+
+    document.getElementById('autoModeLevelSelect')?.addEventListener('change', e => {
+      turboState.mode = e.target.value;
+      turboState.active = turboState.mode === 'turbo';
+      safeStorage.set(TURBO_KEY, turboState);
+      syncHeaderBadges();
+      logAuto(`Autonomy level set to ${turboState.mode.toUpperCase()}`);
+    });
+
+    document.getElementById('addAutoTaskForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('autoTaskTitle').value.trim();
+      const unit = document.getElementById('autoTaskUnit').value;
+      if (!title) return;
+      autoTasks.unshift({ id: 't' + Date.now(), title, unit, status: 'queued' });
+      safeStorage.set(AUTO_TASKS_KEY, autoTasks);
+      document.getElementById('autoTaskTitle').value = '';
+      renderAutoTasks();
+      logAuto(`Queued: ${title} (${unit})`);
+      if (turboState.mode === 'turbo' && !autoInterval) autoInterval = setInterval(runAutoStep, 1400);
+    });
+
+    document.getElementById('dispatchAutoQueueBtn')?.addEventListener('click', () => {
+      if (autoInterval) clearInterval(autoInterval);
+      const speed = turboState.mode === 'turbo' ? 1100 : (turboState.mode === 'assisted' ? 1900 : 2800);
+      runAutoStep();
+      autoInterval = setInterval(runAutoStep, speed);
+      toast(`Dispatched queue in ${turboState.mode.toUpperCase()} mode.`, 'success');
+    });
+
+    document.getElementById('pauseAutoQueueBtn')?.addEventListener('click', () => {
+      if (autoInterval) { clearInterval(autoInterval); autoInterval = null; }
+      const badge = document.getElementById('autoQueueStatusBadge');
+      if (badge) badge.textContent = 'Paused';
+      logAuto('Queue paused by operator.');
+    });
+
+    document.getElementById('abortAutoQueueBtn')?.addEventListener('click', () => {
+      if (autoInterval) { clearInterval(autoInterval); autoInterval = null; }
+      autoTasks.forEach(t => { if (t.status === 'running') t.status = 'queued'; });
+      safeStorage.set(AUTO_TASKS_KEY, autoTasks);
+      renderAutoTasks();
+      const badge = document.getElementById('autoQueueStatusBadge');
+      if (badge) badge.textContent = 'E-STOP ACTIVE';
+      logAuto('EMERGENCY STOP triggered. Active actuators halted.');
+      toast('Emergency Stop engaged!', 'error');
+    });
+
+    document.getElementById('clearAutoLogBtn')?.addEventListener('click', () => {
+      const box = document.getElementById('autoExecutionLog');
+      if (box) box.innerHTML = '';
+    });
+
+    document.getElementById('toggleNeuralLinkBtn')?.addEventListener('click', () => {
+      const lat = (1.1 + Math.random() * 1.4).toFixed(1);
+      const syn = (96.5 + Math.random() * 3.1).toFixed(1);
+      document.getElementById('neuralLatency').textContent = `${lat} ms`;
+      document.getElementById('neuralSync').textContent = `${syn}%`;
+      const pill = document.getElementById('heroNeuralPill');
+      if (pill) pill.textContent = `BCCI & Neural Link: ${syn}% Sync`;
+      trainingEpoch += 1;
+      updateTrainingStats();
+      toast(`BCCI & Neural Link calibrated (${lat} ms, ${syn}% sync).`, 'success');
+    });
+
+    document.getElementById('toggleFounderEyeBtn')?.addEventListener('click', () => {
+      document.getElementById('founderOversightPanel')?.classList.toggle('hidden');
+    });
+
+    document.getElementById('founderBroadcastForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const txt = document.getElementById('founderBroadcastInput').value.trim();
+      if (!txt) return;
+      socialPosts.unshift({ id: 'p' + Date.now(), author: 'Harshul Aggarwal', dept: 'CEO', role: 'founder', time: 'Just now', text: `FOUNDER DIRECTIVE: ${txt}`, likes: 0, replies: [] });
+      safeStorage.set(SOCIAL_KEY, socialPosts);
+      document.getElementById('founderBroadcastInput').value = '';
+      renderSocialFeed();
+      toast('Founder directive broadcast to all departments.', 'success');
+    });
+
+    document.getElementById('socialPostForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const u = safeStorage.get(YantraAPI.userKey, null);
+      const author = document.getElementById('socialAuthorInput').value.trim() || (u ? u.name : 'Guest Innovator');
+      const dept = document.getElementById('socialDeptSelect').value || 'R&D';
+      const text = document.getElementById('socialPostText').value.trim();
+      if (!text) return;
+      socialPosts.unshift({ id: 'p' + Date.now(), author, dept, role: (u && u.role) || 'member', time: 'Just now', text, likes: 0, replies: [] });
+      safeStorage.set(SOCIAL_KEY, socialPosts);
+      document.getElementById('socialPostText').value = '';
+      trainingEpoch += 1;
+      updateTrainingStats();
+      renderSocialFeed();
+      toast('Idea shared to Departmental Social Stream!', 'success');
+    });
+
+    document.getElementById('socialFilterDept')?.addEventListener('change', renderSocialFeed);
+
+    document.getElementById('socialVoiceBtn')?.addEventListener('click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { toast('Voice dictation not supported in this browser; type your update instead.', 'error'); return; }
+      try {
+        const rec = new SR();
+        rec.lang = 'en-IN';
+        rec.onresult = ev => {
+          const t = ev.results[0][0].transcript;
+          const box = document.getElementById('socialPostText');
+          if (box) box.value = (box.value ? box.value + ' ' : '') + t;
+          toast('Voice captured!', 'success');
+        };
+        rec.start();
+        toast('Listening for voice post...');
+      } catch {
+        toast('Microphone unavailable.', 'error');
+      }
+    });
+
+    document.getElementById('attachLatestScholarBtn')?.addEventListener('click', () => {
+      const r = window.__lastScholarReport;
+      const box = document.getElementById('socialPostText');
+      if (!box) return;
+      box.value = r
+        ? `[Scholar Novelty Lab] Idea: "${r.query}" — Novelty Score: ${r.novelty}/100 (${r.impact} Impact). Ready for cross-department feedback.`
+        : '[Scholar Novelty Lab] Shared robotics research proposal for novelty review & department brainstorming.';
+      toast('Attached Scholar Lab summary!', 'success');
+    });
+
+    document.getElementById('shareScholarToSocialBtn')?.addEventListener('click', () => {
+      const r = window.__lastScholarReport;
+      const u = safeStorage.get(YantraAPI.userKey, null);
+      const q = r ? r.query : (document.getElementById('scholarQueryInput')?.value.trim() || 'Robotics Novelty Proposal');
+      const sc = r ? `${r.novelty}/100` : 'Pending';
+      socialPosts.unshift({ id: 'p' + Date.now(), author: u ? u.name : 'Scholar Researcher', dept: 'R&D', role: 'research', time: 'Just now', text: `Shared from Scholar & Novelty Lab: "${q}" (Novelty: ${sc}).`, likes: 0, replies: [] });
+      safeStorage.set(SOCIAL_KEY, socialPosts);
+      renderSocialFeed();
+      showView('robotics');
+      switchRobTab('research');
+      toast('Published Scholar report to Departmental Social Stream!', 'success');
+    });
+
+    document.querySelectorAll('.scholar-export-btn').forEach(b => b.addEventListener('click', () => exportScholarReport(b.dataset.exportFmt)));
+
+    document.getElementById('externalBrowseBtn')?.addEventListener('click', () => {
+      const u = document.getElementById('externalBrowseUrl')?.value.trim();
+      if (!u) { toast('Enter a valid https:// research URL.', 'error'); return; }
+      window.open(u, '_blank', 'noopener');
+      toast('Opened external research source in new tab.', 'success');
+    });
+
+    window.__renderRobotics = () => {
+      populateSocialDepts();
+      renderRoboticsGrids();
+      renderAutoTasks();
+      renderSocialFeed();
+      syncHeaderBadges();
+    };
+
+    // Init v9.0 upgrades
+    syncHeaderBadges();
+    populateSocialDepts();
+    renderRoboticsGrids();
+    renderAutoTasks();
+    renderSocialFeed();
+    updateTrainingStats();
+    logAuto('CHAVPK Robotics Command Center v9.0 ready.');
+
   })();
   </script>
 </body>
