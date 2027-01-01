@@ -309,6 +309,7 @@
           <option value="coding">10. Coding Studio (16 Langs)</option>
           <option value="debugging">11. Debugging &amp; AI Tools</option>
           <option value="industrial">12. Industrial Robots</option>
+          <option value="shop">13. Robot Parts Shop (Lens &amp; GPS)</option>
           <option value="__open_new_tab__">↗ Open Hub in New Tab</option>
         </select>
 
@@ -346,7 +347,7 @@
     </div>
 
     <!-- Shifted Top Navigation Row (All former Quick Access pills — zero heading text!) -->
-    <nav aria-label="Primary Navigation" class="border-t border-cyan-400/10 bg-slate-950/60">
+    <nav aria-label="Primary Navigation" class="hidden border-t border-cyan-400/10 bg-slate-950/60">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px] whitespace-nowrap">
         <button type="button" data-route="home" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-slate-200 hover:border-cyan-400/50 transition">Home</button>
         <button type="button" data-route="robotics" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-cyan-400/45 text-cyan-200 hover:border-cyan-400/80 transition font-semibold">Robotics Hub</button>
@@ -684,11 +685,12 @@
           <button type="button" data-rob-tab="coding" class="rob-tab-btn px-4 py-2 rounded-xl bg-panel2 border border-sky-400/45 text-sky-200 font-semibold transition">10. Coding Studio</button>
           <button type="button" data-rob-tab="debugging" class="rob-tab-btn px-4 py-2 rounded-xl bg-panel2 border border-rose-400/45 text-rose-200 font-semibold transition">11. Debugging &amp; AI Tools</button>
           <button type="button" data-rob-tab="industrial" class="rob-tab-btn px-4 py-2 rounded-xl bg-panel2 border border-emerald-400/45 text-emerald-200 font-semibold transition">12. Industrial Robots</button>
+          <button type="button" data-rob-tab="shop" class="rob-tab-btn px-4 py-2 rounded-xl bg-panel2 border border-amber-400/50 text-amber-200 font-semibold transition">13. Robot Parts Shop</button>
         </div>
 
         <!-- Enterprise Robotics Hub KPI & Live API Strip (Req 10 & 11) -->
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2.5 text-xs">
-          <div class="ent-kpi"><div class="text-[10px] uppercase tracking-wider text-slate-400">Active Modules</div><div class="text-base font-extrabold text-cyan-300 tabular-nums">12 Enterprise</div></div>
+          <div class="ent-kpi"><div class="text-[10px] uppercase tracking-wider text-slate-400">Active Modules</div><div class="text-base font-extrabold text-cyan-300 tabular-nums">13 Enterprise</div></div>
           <div class="ent-kpi"><div class="text-[10px] uppercase tracking-wider text-slate-400">Robotics Languages</div><div class="text-base font-extrabold text-sky-300 tabular-nums">16 Languages</div></div>
           <div class="ent-kpi"><div class="text-[10px] uppercase tracking-wider text-slate-400">AI Tools &amp; Auto</div><div class="text-base font-extrabold text-amber-300 tabular-nums">14 Integrated</div></div>
           <div class="ent-kpi"><div class="text-[10px] uppercase tracking-wider text-slate-400">Industrial OEMs</div><div class="text-base font-extrabold text-emerald-300 tabular-nums">8 Verified Brands</div></div>
@@ -733,6 +735,45 @@
               <button id="exportPcbBomBtn" type="button" class="sm:col-span-3 px-4 py-2 rounded-xl bg-panel2 border border-emerald-400/40 text-emerald-200 font-semibold">Export BOM (.CSV)</button>
             </div>
             <div id="pcbOutputBox" class="p-3.5 rounded-xl bg-panel2/80 border border-slate-800 text-[11px] font-mono text-cyan-200">Select a robotics circuit preset above and click Generate AI Netlist &amp; DRC.</div>
+
+            <!-- Interactive Full Schematic & PCB Designer Interface -->
+            <div id="pcbFullDesignerWrap" class="pt-3 border-t border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold text-emerald-300 mr-1">Mode:</span>
+                  <button type="button" data-pcb-mode="move" class="pcb-mode-btn px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 font-semibold">Move / Place</button>
+                  <button type="button" data-pcb-mode="wire" class="pcb-mode-btn px-2.5 py-1 rounded-lg bg-panel2 border border-slate-700 text-slate-300 font-semibold">Wire Net</button>
+                  <button type="button" data-pcb-mode="delete" class="pcb-mode-btn px-2.5 py-1 rounded-lg bg-panel2 border border-slate-700 text-rose-300 font-semibold">Delete</button>
+                  <button type="button" id="pcbLoadPresetCanvasBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 font-semibold">Load Preset to Canvas</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" id="pcbUndoBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200">Undo</button>
+                  <button type="button" id="pcbClearCanvasBtn" class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-400/35 text-rose-200">Clear</button>
+                  <button type="button" id="pcbExportSvgBtn" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 font-semibold">Export SVG</button>
+                  <button type="button" id="pcbExportJsonBtn" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-200 font-semibold">Export Netlist JSON</button>
+                  <button type="button" data-fs-target="pcbFullDesignerWrap" class="fs-toggle-btn px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 font-semibold">⛶ Fullscreen</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                <span class="text-slate-400 font-semibold mr-1">Place Component:</span>
+                <button type="button" data-pcb-comp="MCU" class="pcb-comp-btn px-2 py-1 rounded-md bg-panel2 hover:border-cyan-400 border border-slate-700 text-cyan-200">MCU</button>
+                <button type="button" data-pcb-comp="MOSFET" class="pcb-comp-btn px-2 py-1 rounded-md bg-panel2 hover:border-emerald-400 border border-slate-700 text-emerald-200">MOSFET</button>
+                <button type="button" data-pcb-comp="DRV" class="pcb-comp-btn px-2 py-1 rounded-md bg-panel2 hover:border-emerald-400 border border-slate-700 text-emerald-200">Gate Drv</button>
+                <button type="button" data-pcb-comp="IMU" class="pcb-comp-btn px-2 py-1 rounded-md bg-panel2 hover:border-amber-400 border border-slate-700 text-amber-200">IMU</button>
+                <button type="button" data-pcb-comp="RES" class="pcb-comp-btn px-2 py-1 rounded-md bg-panel2 hover:border-slate-400 border border-slate-700 text-slate-200">Resistor</button>
+                <button type="button" data-pcb-comp="CAP" class="pcb-comp-btn px-2 py-1 rounded-md bg-panel2 hover:border-slate-400 border border-slate-700 text-slate-200">Capacitor</button>
+                <button type="button" data-pcb-comp="IND" class="pcb-comp-btn px-2 py-1 rounded-md bg-panel2 hover:border-slate-400 border border-slate-700 text-slate-200">Inductor</button>
+                <button type="button" data-pcb-comp="DIO" class="pcb-comp-btn px-2 py-1 rounded-md bg-panel2 hover:border-slate-400 border border-slate-700 text-slate-200">Diode</button>
+                <button type="button" data-pcb-comp="LED" class="pcb-comp-btn px-2 py-1 rounded-md bg-panel2 hover:border-pink-400 border border-slate-700 text-pink-200">LED</button>
+                <button type="button" data-pcb-comp="CONN" class="pcb-comp-btn px-2 py-1 rounded-md bg-panel2 hover:border-sky-400 border border-slate-700 text-sky-200">Connector</button>
+                <button type="button" data-pcb-comp="VCC" class="pcb-comp-btn px-2 py-1 rounded-md bg-panel2 hover:border-rose-400 border border-slate-700 text-rose-300">VCC</button>
+                <button type="button" data-pcb-comp="GND" class="pcb-comp-btn px-2 py-1 rounded-md bg-panel2 hover:border-slate-400 border border-slate-700 text-slate-300">GND</button>
+              </div>
+              <div class="relative rounded-xl overflow-hidden border border-emerald-400/35 bg-[#06111b]">
+                <canvas id="pcbDesignerCanvas" width="900" height="340" class="w-full h-[300px] sm:h-[340px] block cursor-crosshair"></canvas>
+                <div id="pcbCanvasStatus" class="absolute bottom-2 left-2 px-2.5 py-1 rounded-md bg-slate-950/85 border border-slate-700 text-[10px] font-mono text-emerald-300">Nodes: 0 | Nets: 0 | DRC: Ready</div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1059,6 +1100,22 @@
                 <div class="p-3 rounded-xl bg-panel2 border border-slate-700"><div id="p3dTime" class="text-xl font-extrabold text-amber-300">3.4 hrs</div><div class="text-[10px] text-slate-400">Print Time</div></div>
                 <div class="p-3 rounded-xl bg-panel2 border border-slate-700"><div id="p3dCost" class="text-xl font-extrabold text-emerald-300">₹83</div><div class="text-[10px] text-slate-400">Est. Cost</div></div>
               </div>
+              <div class="grid grid-cols-4 gap-2 text-[10px]">
+                <label class="space-y-0.5"><span class="text-slate-400">Length (mm)</span><input id="p3dLen" type="number" min="20" max="350" value="120" class="w-full bg-panel2 border border-slate-700 rounded-lg px-2 py-1 text-white" /></label>
+                <label class="space-y-0.5"><span class="text-slate-400">Width (mm)</span><input id="p3dWid" type="number" min="20" max="350" value="80" class="w-full bg-panel2 border border-slate-700 rounded-lg px-2 py-1 text-white" /></label>
+                <label class="space-y-0.5"><span class="text-slate-400">Height (mm)</span><input id="p3dHei" type="number" min="10" max="280" value="45" class="w-full bg-panel2 border border-slate-700 rounded-lg px-2 py-1 text-white" /></label>
+                <label class="space-y-0.5"><span class="text-slate-400">Wall (mm)</span><input id="p3dWall" type="number" min="0.8" max="6" step="0.4" value="2.4" class="w-full bg-panel2 border border-slate-700 rounded-lg px-2 py-1 text-white" /></label>
+              </div>
+              <div class="rounded-xl overflow-hidden border border-emerald-400/30 bg-[#050f18]">
+                <canvas id="p3dPreviewCanvas" width="560" height="210" class="w-full h-[185px] block"></canvas>
+              </div>
+              <div id="p3dMaterialSpecs" class="text-[10px] font-mono text-emerald-200/90 bg-panel2/70 border border-slate-800 rounded-lg px-3 py-1.5">
+                Nozzle: 215°C · Bed: 60°C · Tensile: 55 MPa · Recommended Walls: 4
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="downloadStlBtn" type="button" class="flex-1 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-semibold text-[11px]">Export 3D Model (.STL)</button>
+                <button id="sendP3dToShopBtn" type="button" class="flex-1 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-semibold text-[11px]">List / Add to Parts Shop</button>
+              </div>
               <p class="text-[11px] text-slate-400 leading-relaxed">Tip: For humanoid load-bearing wrists and brackets, select <strong>Nylon-CF</strong> at <strong>50–70% gyroid infill</strong> with 4 perimeter walls.</p>
             </div>
           </div>
@@ -1144,6 +1201,7 @@
               </select>
               <button type="button" id="codeVoiceBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 font-semibold">🎙️ Voice</button>
               <button type="button" id="codeAttachBtn" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-200 font-semibold">Attach Repo/PC</button>
+              <button type="button" onclick="openModuleInNewTab('robotics', 'coding')" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-semibold" title="Open Coding Studio in separate browser tab">↗ New Tab</button>
               <button type="button" data-fs-target="rob-panel-coding" class="fs-toggle-btn px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 font-semibold">⛶ Fullscreen</button>
             </div>
           </div>
@@ -1216,6 +1274,7 @@
               <button type="button" id="dbgAttachBtn" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 font-semibold">Attach Repo/PC</button>
               <button type="button" id="dbgExportBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 font-semibold">Export Report</button>
               <button type="button" id="dbgOpenTurboBtn" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">Turbo Mode Panel</button>
+              <button type="button" onclick="openModuleInNewTab('robotics', 'debugging')" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-semibold" title="Open Debugging &amp; AI Tools Hub in separate browser tab">↗ New Tab</button>
               <button type="button" data-fs-target="rob-panel-debugging" class="fs-toggle-btn px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 font-semibold">⛶ Fullscreen</button>
             </div>
           </div>
@@ -1272,6 +1331,7 @@
             <div class="flex flex-wrap gap-2 text-xs">
               <button type="button" id="indExportCsvBtn" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 font-semibold">Export Specs CSV</button>
               <button type="button" id="indPollTelemetryBtn" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-200 font-semibold">Poll OPC-UA Telemetry</button>
+              <button type="button" onclick="openModuleInNewTab('robotics', 'industrial')" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-semibold" title="Open Industrial Robots in separate browser tab">↗ New Tab</button>
               <button type="button" data-fs-target="rob-panel-industrial" class="fs-toggle-btn px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 font-semibold">⛶ Fullscreen</button>
             </div>
           </div>
@@ -1340,6 +1400,106 @@
             </div>
           </div>
         </div>
+
+        <!-- TAB 13: ROBOT PARTS SHOP (3D-PRINTED PARTS, SENSORS, GOOGLE LENS, GPS & AI STUDIO) -->
+        <div id="rob-panel-shop" class="rob-panel hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-amber-300">13. Robot Parts Shop &amp; AI Parts Studio</h3>
+              <p class="text-xs text-slate-400">Purchase 3D-printed CHAVPK parts, sensors, actuators &amp; controllers across Small / Medium / Large scale volume tiers — with Google Lens visual match, GPS hub tracking &amp; shareable 3D files.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button type="button" id="shopGpsTrackBtn" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-semibold">GPS Track Nearest Hub</button>
+              <button type="button" id="shopLensOpenBtn" class="px-3 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/40 text-purple-200 font-semibold">Visual Lens Upload</button>
+              <button type="button" onclick="openModuleInNewTab('robotics', 'shop')" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-semibold">↗ New Tab</button>
+              <button type="button" data-fs-target="rob-panel-shop" class="fs-toggle-btn px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 font-semibold">⛶ Fullscreen</button>
+            </div>
+          </div>
+
+          <!-- GPS Tracking & Scale Tier Bar -->
+          <div class="grid lg:grid-cols-12 gap-3 text-xs">
+            <div class="lg:col-span-7 flex flex-wrap items-center gap-1.5 p-3 rounded-2xl bg-slate-950/75 border border-slate-800">
+              <span class="text-slate-400 font-semibold mr-1">Production Scale:</span>
+              <button type="button" data-shop-scale="all" class="shop-scale-btn px-3 py-1 rounded-full bg-amber-500/25 border border-amber-400/50 text-amber-200 font-semibold">All Scales</button>
+              <button type="button" data-shop-scale="small" class="shop-scale-btn px-3 py-1 rounded-full bg-panel2 border border-slate-700 text-slate-300">Small Scale (Proto)</button>
+              <button type="button" data-shop-scale="medium" class="shop-scale-btn px-3 py-1 rounded-full bg-panel2 border border-slate-700 text-slate-300">Medium Scale (SME)</button>
+              <button type="button" data-shop-scale="large" class="shop-scale-btn px-3 py-1 rounded-full bg-panel2 border border-slate-700 text-slate-300">Large Scale (Bulk)</button>
+              <input id="shopSearchInput" type="search" placeholder="Search parts, sensors, STL..." class="ml-auto bg-panel2 border border-slate-700 rounded-lg px-3 py-1 text-white min-w-[160px]" />
+            </div>
+            <div id="shopGpsStatusBox" class="lg:col-span-5 p-3 rounded-2xl bg-slate-950/75 border border-emerald-400/25 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">GPS Fulfillment Tracker</div>
+                <div id="shopGpsText" class="text-[11px] text-slate-300">Default Hub: Ludhiana, Punjab · Click GPS Track for live ETA.</div>
+              </div>
+              <span id="shopGpsEta" class="px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-[10px] font-mono shrink-0">ETA: 24–48h</span>
+            </div>
+          </div>
+
+          <!-- Google Lens Visual Search + AI Studio Assistant -->
+          <div class="grid lg:grid-cols-12 gap-4 text-xs">
+            <div class="lg:col-span-5 p-4 rounded-2xl bg-panel2/80 border border-purple-400/30 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="font-bold text-purple-300">Google Lens-Style Visual Part Match</div>
+                <span class="px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/35 text-[10px] text-purple-200">Upload / Camera</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <label class="cursor-pointer px-3 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-100 font-semibold">
+                  Upload Part Photo / File
+                  <input id="shopLensFileInput" type="file" accept="image/*,.stl,.obj,.step,.json" class="hidden" />
+                </label>
+                <label class="cursor-pointer px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-semibold">
+                  Capture Camera
+                  <input id="shopLensCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+                </label>
+              </div>
+              <div id="shopLensPreviewWrap" class="hidden flex items-center gap-3 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                <img id="shopLensPreviewImg" alt="Uploaded part preview" class="w-16 h-16 rounded-lg object-cover border border-purple-400/40" />
+                <div id="shopLensMatchResult" class="text-[11px] text-slate-200 space-y-1 flex-1"></div>
+              </div>
+              <div id="shopLensHint" class="text-[11px] text-slate-400">Upload a photo of a bracket, motor, LiDAR, PCB, or .STL file to auto-match compatible CHAVPK catalog parts.</div>
+            </div>
+
+            <div class="lg:col-span-7 p-4 rounded-2xl bg-slate-950/85 border border-cyan-400/30 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="font-bold text-cyan-300">Shop AI Studio Advisor (Compatible Parts &amp; BOM)</div>
+                <select id="shopAiModelSelect" class="bg-panel2 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-cyan-200">
+                  <option value="Yantra Parts Advisor">Yantra Parts Advisor v12</option>
+                  <option value="Gemini 2.5 Flash">Gemini 2.5 Flash (Fast BOM)</option>
+                  <option value="BOM Optimizer Pro">BOM Optimizer Pro (Scale Tiers)</option>
+                </select>
+              </div>
+              <div id="shopAiMessages" class="h-28 overflow-y-auto space-y-1.5 p-2.5 rounded-xl bg-panel2/60 border border-slate-800 text-[11px]">
+                <div class="text-cyan-200"><strong>AI Studio:</strong> Tell me your robot payload, scale (small/medium/large), or sensor need — I’ll recommend compatible 3D-printed &amp; electronic parts.</div>
+              </div>
+              <form id="shopAiForm" class="flex gap-2">
+                <input id="shopAiInput" type="text" placeholder="e.g. Need 6-DOF arm parts under ₹15,000 for SME line..." class="flex-1 bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold">Ask AI</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Parts Catalog + Cart Split -->
+          <div class="grid lg:grid-cols-12 gap-5 text-xs">
+            <div id="shopCatalogGrid" class="lg:col-span-8 grid sm:grid-cols-2 gap-3.5"></div>
+            <div class="lg:col-span-4 p-4 rounded-2xl bg-slate-950/85 border border-amber-400/35 space-y-3 h-fit sticky top-20">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-amber-300">Order Cart &amp; Shareable BOM</h4>
+                <span id="shopCartCount" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[10px] font-mono">0 items</span>
+              </div>
+              <div id="shopCartItems" class="space-y-2 max-h-60 overflow-y-auto text-[11px] text-slate-400">Your cart is empty. Add 3D-printed or sensor parts to build a quote.</div>
+              <div class="border-t border-slate-800 pt-2.5 space-y-1 text-[11px]">
+                <div class="flex justify-between text-slate-400"><span>Subtotal</span><span id="shopCartSubtotal" class="font-mono text-white">₹0</span></div>
+                <div class="flex justify-between text-slate-400"><span>GST (18%)</span><span id="shopCartGst" class="font-mono text-white">₹0</span></div>
+                <div class="flex justify-between text-sm font-bold text-emerald-300 pt-1"><span>Total (INR)</span><span id="shopCartTotal" class="font-mono">₹0</span></div>
+              </div>
+              <div class="flex flex-col gap-2">
+                <button type="button" id="shopCheckoutBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-bold">Checkout via VPK Pay / Gateway</button>
+                <button type="button" id="shopShareBomBtn" class="w-full py-2 rounded-xl bg-panel2 border border-cyan-400/35 text-cyan-200 font-semibold">Share Cart BOM (.JSON)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </section>
 
@@ -2919,7 +3079,7 @@
         <div class="flex gap-2">
           <input id="newBlockDataInput" placeholder="Record checkpoint..." class="flex-1 bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
           <button id="mineBlockBtn" type="button" class="px-4 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-xs font-semibold">Add Block</button>
-          <button id="verifyChainBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">Verify</button>
+          <button id="verifyChainModalBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">Verify</button>
         </div>
         <div class="space-y-2 max-h-72 overflow-y-auto">${rows}</div>
       `);
@@ -2927,7 +3087,7 @@
         await YantraAPI.addBlock(document.getElementById('newBlockDataInput').value.trim() || 'CHECKPOINT');
         toast('Block added & hashed.', 'success'); showLedgerModal();
       });
-      document.getElementById('verifyChainBtn').addEventListener('click', async () => {
+      document.getElementById('verifyChainModalBtn').addEventListener('click', async () => {
         const c = await YantraAPI.getLedger();
         let ok = true; for (let i = 1; i < c.length; i++) if (c[i].prevHash !== c[i-1].hash) ok = false;
         toast(ok ? `Chain intact (${c.length} blocks).` : 'Integrity alert!', ok ? 'success' : 'error');
@@ -3792,7 +3952,7 @@
 
     document.getElementById('verifyChainBtn')?.addEventListener('click', async () => {
       try {
-        const chain = await YantraAPI.getChain();
+        const chain = await YantraAPI.getLedger();
         let ok = true, brokenAt = -1;
         for (let i = 1; i < chain.length; i++) {
           if (chain[i].prevHash !== chain[i - 1].hash) { ok = false; brokenAt = i; break; }
@@ -3860,8 +4020,8 @@
       await openDB(); refreshAuthButton(); renderVaultList();
       try {
         const qp = new URLSearchParams(window.location.search);
-        const vp = qp.get('view');
-        const tp = qp.get('tab');
+        const vp = window.__INITIAL_VIEW__ || qp.get('view');
+        const tp = window.__INITIAL_TAB__ || qp.get('tab');
         showView(vp && VIEW_TITLES[vp] ? vp : 'home', false);
         if (tp && vp === 'robotics' && typeof switchRobTab === 'function') {
           setTimeout(() => switchRobTab(tp), 60);
@@ -4235,6 +4395,7 @@
 
     function openModuleInNewTab(viewId, tabId) {
       const targetView = viewId || 'robotics';
+      const label = tabId ? `${VIEW_TITLES[targetView] || targetView} › ${tabId.toUpperCase()}` : (VIEW_TITLES[targetView] || targetView);
       try {
         if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
           const base = window.location.href.split('?')[0].split('#')[0];
@@ -4244,16 +4405,32 @@
           const url = `${base}?${params.toString()}`;
           const win = window.open(url, '_blank', 'noopener');
           if (win) {
-            toast(`Opened ${VIEW_TITLES[targetView] || targetView} in a new tab.`, 'success');
+            toast(`Opened ${label} in a new tab.`, 'success');
             if (typeof closeDrawer === 'function') closeDrawer();
             return;
           }
         }
       } catch {}
+      // Standalone Blob-URL fallback for file:// or srcdoc previews so separate tab works everywhere
+      try {
+        const docClone = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const bootInject = `<script>window.__INITIAL_VIEW__=${JSON.stringify(targetView)};window.__INITIAL_TAB__=${JSON.stringify(tabId || '')};<\/script>`;
+        const standaloneHtml = docClone.replace('</head>', bootInject + '\n</head>');
+        const blob = new Blob([standaloneHtml], { type: 'text/html;charset=utf-8' });
+        const blobUrl = URL.createObjectURL(blob);
+        const win = window.open(blobUrl, '_blank');
+        if (win) {
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+          toast(`Opened ${label} in a standalone tab.`, 'success');
+          if (typeof closeDrawer === 'function') closeDrawer();
+          return;
+        }
+        URL.revokeObjectURL(blobUrl);
+      } catch {}
       showView(targetView);
       if (tabId && typeof switchRobTab === 'function') switchRobTab(tabId);
       if (typeof closeDrawer === 'function') closeDrawer();
-      toast(`Opened ${VIEW_TITLES[targetView] || targetView} inline.`, 'info');
+      toast(`Opened ${label} inline (popup blocked by browser).`, 'info');
     }
     window.openModuleInNewTab = openModuleInNewTab;
 
@@ -4646,7 +4823,16 @@
     document.getElementById('studioAttachBtn')?.addEventListener('click', () => openAttachModal('github'));
     document.getElementById('robResearchAttachBtn')?.addEventListener('click', () => openAttachModal('github'));
 
-    // Universal Fullscreen Toggle
+    // Universal Fullscreen Toggle (with proper label swap & Esc sync)
+    function syncFsButtonLabels() {
+      document.querySelectorAll('.fs-toggle-btn').forEach(btn => {
+        const target = document.getElementById(btn.dataset.fsTarget);
+        if (!target) return;
+        const active = target.classList.contains('fs-active-fallback') || document.fullscreenElement === target;
+        btn.textContent = active ? '✕ Exit Fullscreen' : '⛶ Fullscreen';
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
     document.querySelectorAll('.fs-toggle-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = document.getElementById(btn.dataset.fsTarget);
@@ -4654,14 +4840,21 @@
         const isFs = target.classList.contains('fs-active-fallback') || document.fullscreenElement === target;
         if (isFs) {
           target.classList.remove('fs-active-fallback');
-          if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-          btn.textContent = btn.textContent.replace('Exit', 'Fullscreen');
+          if (document.fullscreenElement === target && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          syncFsButtonLabels();
         } else {
           target.classList.add('fs-active-fallback');
           if (target.requestFullscreen) target.requestFullscreen().catch(() => {});
-          toast('Fullscreen view active — press button again to exit.');
+          syncFsButtonLabels();
+          toast('Fullscreen view active — press Esc or Exit Fullscreen to return.');
         }
       });
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) {
+        document.querySelectorAll('.fs-active-fallback').forEach(el => el.classList.remove('fs-active-fallback'));
+      }
+      syncFsButtonLabels();
     });
 
     // AI Studio Export & Share parity
@@ -6331,5 +6524,689 @@
     if (typeof syncHeaderBadges === 'function') syncHeaderBadges();
   })();
   </script>
+
+  <!-- ==================== v13.0 ANTIGRAVITY TURBO COMMAND PALETTE ==================== -->
+  <div id="agTurboPalette" class="fixed inset-0 z-50 hidden items-start justify-center pt-16 px-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-2xl bg-[#07131e] border border-amber-400/50 shadow-2xl shadow-amber-500/15 overflow-hidden text-xs">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-950/80">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span class="font-bold text-amber-300">Turbo Mode Command Panel</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200">Antigravity IDE</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="agTurboAutonomySel" class="bg-panel2 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-amber-200">
+            <option value="assist">Assist (Confirm All)</option>
+            <option value="balanced" selected>Balanced (Guardrails)</option>
+            <option value="full">Full Auto (Sandbox)</option>
+          </select>
+          <button type="button" id="agTurboCloseBtn" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white">Esc</button>
+        </div>
+      </div>
+      <div class="p-4 space-y-3">
+        <form id="agTurboCmdForm" class="flex gap-2">
+          <input id="agTurboCmdInput" type="text" placeholder="Type /command (/shop, /pcb, /3d, /cad, /coding, /debug, /billing, /research)..." class="flex-1 bg-panel2 border border-amber-400/35 rounded-xl px-3 py-2.5 text-white font-mono text-xs focus:outline-none focus:border-amber-300" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-cyan-400 text-slate-950 font-bold">Execute</button>
+        </form>
+        <div class="flex flex-wrap gap-1.5 text-[10px]">
+          <button type="button" data-ag-cmd="/shop" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-amber-200 hover:border-amber-400">/shop</button>
+          <button type="button" data-ag-cmd="/pcb" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-emerald-200 hover:border-emerald-400">/pcb</button>
+          <button type="button" data-ag-cmd="/3d" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-emerald-200 hover:border-emerald-400">/3d</button>
+          <button type="button" data-ag-cmd="/coding" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-sky-200 hover:border-sky-400">/coding</button>
+          <button type="button" data-ag-cmd="/debug" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-rose-200 hover:border-rose-400">/debug</button>
+          <button type="button" data-ag-cmd="/cad" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-cyan-200 hover:border-cyan-400">/cad</button>
+          <button type="button" data-ag-cmd="/billing" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-purple-200 hover:border-purple-400">/billing</button>
+          <button type="button" data-ag-cmd="/software-sync" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-cyan-200 hover:border-cyan-400">/software-sync</button>
+        </div>
+        <div id="agTurboLog" class="h-28 overflow-y-auto p-3 rounded-xl bg-slate-950/90 border border-slate-800 font-mono text-[11px] text-slate-300 space-y-1">
+          <div class="text-amber-300">[READY] Antigravity Turbo IDE Engine online · Press Ctrl+Shift+T anytime.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    // -------------------- v13.0 ENTERPRISE UPGRADES --------------------
+    // A) Antigravity IDE Turbo Command Palette (Ctrl/Cmd+Shift+T)
+    const agPalette = document.getElementById('agTurboPalette');
+    const agInput = document.getElementById('agTurboCmdInput');
+    const agLog = document.getElementById('agTurboLog');
+    const agAutonomySel = document.getElementById('agTurboAutonomySel');
+
+    function logAg(msg, cls = 'text-slate-300') {
+      if (!agLog) return;
+      const d = document.createElement('div');
+      d.className = cls;
+      d.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      agLog.appendChild(d);
+      agLog.scrollTop = agLog.scrollHeight;
+    }
+    function openAgPalette() {
+      if (!agPalette) return;
+      agPalette.classList.remove('hidden');
+      agPalette.classList.add('flex');
+      setTimeout(() => agInput?.focus(), 40);
+    }
+    function closeAgPalette() {
+      if (!agPalette) return;
+      agPalette.classList.add('hidden');
+      agPalette.classList.remove('flex');
+    }
+    document.getElementById('agTurboCloseBtn')?.addEventListener('click', closeAgPalette);
+    agPalette?.addEventListener('click', e => { if (e.target === agPalette) closeAgPalette(); });
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        agPalette?.classList.contains('hidden') ? openAgPalette() : closeAgPalette();
+      } else if (e.key === 'Escape' && agPalette && !agPalette.classList.contains('hidden')) {
+        closeAgPalette();
+      }
+    });
+    document.getElementById('dbgOpenTurboBtn')?.addEventListener('click', openAgPalette);
+    agAutonomySel?.addEventListener('change', () => {
+      const m = agAutonomySel.value;
+      const autoSel = document.getElementById('autoModeLevelSelect');
+      if (autoSel) autoSel.value = m === 'full' ? 'full' : (m === 'balanced' ? 'supervised' : 'manual');
+      logAg(`Autonomy profile switched to ${m.toUpperCase()}.`, 'text-amber-300');
+    });
+
+    function runAgCommand(raw) {
+      const cmd = (raw || '').trim().toLowerCase();
+      if (!cmd) return;
+      logAg(`> ${raw}`, 'text-cyan-300');
+      const tabMap = {
+        '/shop': ['robotics', 'shop'],
+        '/pcb': ['robotics', 'hardware'],
+        '/hardware': ['robotics', 'hardware'],
+        '/3d': ['robotics', 'print3d'],
+        '/print3d': ['robotics', 'print3d'],
+        '/cad': ['robotics', 'cad'],
+        '/coding': ['robotics', 'coding'],
+        '/debug': ['robotics', 'debugging'],
+        '/research': ['robotics', 'research'],
+        '/humanoid': ['robotics', 'humanoid'],
+        '/autonomous': ['robotics', 'autonomous'],
+        '/marketing': ['robotics', 'marketing'],
+        '/industrial': ['robotics', 'industrial'],
+        '/software': ['robotics', 'software'],
+        '/clientquery': ['robotics', 'clientquery'],
+        '/billing': ['billing', null],
+      };
+      if (cmd === '/software-sync') {
+        syncLiveSoftwareRepos();
+        logAg('Triggered live GitHub API sync for Robotics Software Stack.', 'text-emerald-300');
+        return;
+      }
+      const hit = tabMap[cmd];
+      if (hit) {
+        if (typeof showView === 'function') showView(hit[0]);
+        if (hit[1] && typeof switchRobTab === 'function') switchRobTab(hit[1]);
+        logAg(`Navigated to ${hit[0]}${hit[1] ? ' › ' + hit[1] : ''}.`, 'text-emerald-300');
+        closeAgPalette();
+      } else {
+        logAg(`Dispatched advisory prompt "${raw}" (${agAutonomySel?.value || 'balanced'} mode).`, 'text-amber-200');
+        if (typeof toast === 'function') toast(`Turbo Command queued: ${raw}`, 'info');
+      }
+    }
+    document.getElementById('agTurboCmdForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      runAgCommand(agInput.value);
+      agInput.value = '';
+    });
+    document.querySelectorAll('.ag-quick-cmd').forEach(btn => {
+      btn.addEventListener('click', () => runAgCommand(btn.dataset.agCmd));
+    });
+
+    // B) Live GitHub API Sync for Robotics Software Stack (graceful offline fallback)
+    async function syncLiveSoftwareRepos() {
+      const repos = ['ros2/ros2', 'moveit/moveit2', 'ros-navigation/navigation2'];
+      try {
+        const res = await Promise.all(repos.map(r => fetch(`https://api.github.com/repos/${r}`).then(x => x.ok ? x.json() : null).catch(() => null)));
+        const valid = res.filter(Boolean);
+        if (valid.length && typeof toast === 'function') {
+          toast(`Live GitHub Sync: ${valid.map(v => `${v.name} ★${(v.stargazers_count || 0).toLocaleString()}`).join(' · ')}`, 'success');
+        }
+      } catch {}
+    }
+
+    // C) Interactive AI PCB & Digital Circuits Designer Canvas
+    const pcbCanvas = document.getElementById('pcbDesignerCanvas');
+    const pcbCtx = pcbCanvas ? pcbCanvas.getContext('2d') : null;
+    const pcbStatus = document.getElementById('pcbCanvasStatus');
+    let pcbMode = 'move';
+    let pcbPlaceType = null;
+    let pcbNodes = [];
+    let pcbWires = [];
+    let pcbHistory = [];
+    let pcbDragging = null;
+    let pcbWireStart = null;
+    const GRID = 20;
+    const snap = v => Math.round(v / GRID) * GRID;
+
+    const PCB_COLORS = {
+      MCU: '#22d3ee', MOSFET: '#34d399', DRV: '#10b981', IMU: '#fbbf24',
+      RES: '#cbd5e1', CAP: '#94a3b8', IND: '#a78bfa', DIO: '#f472b6',
+      LED: '#fb7185', CONN: '#38bdf8', VCC: '#f87171', GND: '#9ca3af'
+    };
+
+    function savePcbHistory() {
+      pcbHistory.push(JSON.stringify({ pcbNodes, pcbWires }));
+      if (pcbHistory.length > 25) pcbHistory.shift();
+    }
+
+    function drawPcbCanvas() {
+      if (!pcbCtx || !pcbCanvas) return;
+      const w = pcbCanvas.width, h = pcbCanvas.height;
+      pcbCtx.fillStyle = '#06111b';
+      pcbCtx.fillRect(0, 0, w, h);
+      // Grid
+      pcbCtx.strokeStyle = 'rgba(34,211,238,0.08)';
+      pcbCtx.lineWidth = 1;
+      for (let x = 0; x <= w; x += GRID) { pcbCtx.beginPath(); pcbCtx.moveTo(x, 0); pcbCtx.lineTo(x, h); pcbCtx.stroke(); }
+      for (let y = 0; y <= h; y += GRID) { pcbCtx.beginPath(); pcbCtx.moveTo(0, y); pcbCtx.lineTo(w, y); pcbCtx.stroke(); }
+      // Wires
+      pcbWires.forEach(wire => {
+        const a = pcbNodes.find(n => n.id === wire.from);
+        const b = pcbNodes.find(n => n.id === wire.to);
+        if (!a || !b) return;
+        pcbCtx.strokeStyle = '#34d399';
+        pcbCtx.lineWidth = 2.2;
+        pcbCtx.beginPath();
+        pcbCtx.moveTo(a.x, a.y);
+        pcbCtx.lineTo(b.x, a.y);
+        pcbCtx.lineTo(b.x, b.y);
+        pcbCtx.stroke();
+      });
+      // Nodes
+      pcbNodes.forEach(n => {
+        const col = PCB_COLORS[n.type] || '#38bdf8';
+        const isSel = pcbWireStart && pcbWireStart.id === n.id;
+        pcbCtx.fillStyle = '#0d1d2e';
+        pcbCtx.strokeStyle = isSel ? '#fde047' : col;
+        pcbCtx.lineWidth = isSel ? 3 : 2;
+        pcbCtx.beginPath();
+        pcbCtx.roundRect(n.x - 32, n.y - 16, 64, 32, 7);
+        pcbCtx.fill();
+        pcbCtx.stroke();
+        pcbCtx.fillStyle = '#e2e8f0';
+        pcbCtx.font = 'bold 10px monospace';
+        pcbCtx.textAlign = 'center';
+        pcbCtx.fillText(n.label || n.type, n.x, n.y + 3);
+      });
+      const unconnected = pcbNodes.filter(n => !pcbWires.some(wr => wr.from === n.id || wr.to === n.id)).length;
+      const drc = pcbNodes.length === 0 ? 'Ready' : (unconnected === 0 ? 'PASS (0 ERC)' : `${unconnected} Floating Pin(s)`);
+      if (pcbStatus) pcbStatus.textContent = `Nodes: ${pcbNodes.length} | Nets: ${pcbWires.length} | DRC: ${drc}`;
+    }
+
+    function loadPcbPresetToCanvas(preset) {
+      savePcbHistory();
+      if (preset === 'bldc') {
+        pcbNodes = [
+          { id: 1, type: 'VCC', label: '48V', x: 100, y: 80 },
+          { id: 2, type: 'MCU', label: 'STM32', x: 240, y: 160 },
+          { id: 3, type: 'DRV', label: 'DRV8353', x: 420, y: 160 },
+          { id: 4, type: 'MOSFET', label: 'Q1-Q6', x: 600, y: 120 },
+          { id: 5, type: 'CAP', label: '470uF', x: 420, y: 80 },
+          { id: 6, type: 'CONN', label: 'BLDC-3P', x: 760, y: 120 },
+          { id: 7, type: 'GND', label: 'GND', x: 600, y: 240 },
+        ];
+        pcbWires = [{ from: 1, to: 5 }, { from: 5, to: 3 }, { from: 2, to: 3 }, { from: 3, to: 4 }, { from: 4, to: 6 }, { from: 4, to: 7 }];
+      } else if (preset === 'imu') {
+        pcbNodes = [
+          { id: 1, type: 'VCC', label: '3.3V', x: 120, y: 80 },
+          { id: 2, type: 'MCU', label: 'STM32H7', x: 300, y: 160 },
+          { id: 3, type: 'IMU', label: 'BMI088', x: 520, y: 100 },
+          { id: 4, type: 'IMU', label: 'ICM42688', x: 520, y: 220 },
+          { id: 5, type: 'RES', label: '4.7k', x: 400, y: 80 },
+          { id: 6, type: 'GND', label: 'GND', x: 700, y: 160 },
+        ];
+        pcbWires = [{ from: 1, to: 5 }, { from: 5, to: 2 }, { from: 2, to: 3 }, { from: 2, to: 4 }, { from: 3, to: 6 }, { from: 4, to: 6 }];
+      } else if (preset === 'bms') {
+        pcbNodes = [
+          { id: 1, type: 'CONN', label: '12S-BAT', x: 120, y: 140 },
+          { id: 2, type: 'DRV', label: 'BQ76952', x: 320, y: 140 },
+          { id: 3, type: 'MOSFET', label: 'CHG/DSG', x: 520, y: 140 },
+          { id: 4, type: 'RES', label: '1mΩ', x: 520, y: 240 },
+          { id: 5, type: 'DIO', label: 'TVS-60V', x: 720, y: 140 },
+          { id: 6, type: 'GND', label: 'GND', x: 720, y: 240 },
+        ];
+        pcbWires = [{ from: 1, to: 2 }, { from: 2, to: 3 }, { from: 3, to: 5 }, { from: 3, to: 4 }, { from: 4, to: 6 }];
+      } else {
+        pcbNodes = [
+          { id: 1, type: 'MCU', label: 'FPGA', x: 260, y: 160 },
+          { id: 2, type: 'CONN', label: 'E-STOP', x: 100, y: 160 },
+          { id: 3, type: 'DIO', label: 'OPT-ISO', x: 460, y: 120 },
+          { id: 4, type: 'LED', label: 'FAULT', x: 460, y: 220 },
+          { id: 5, type: 'MOSFET', label: 'RELAY', x: 660, y: 120 },
+        ];
+        pcbWires = [{ from: 2, to: 1 }, { from: 1, to: 3 }, { from: 1, to: 4 }, { from: 3, to: 5 }];
+      }
+      drawPcbCanvas();
+    }
+
+    function getCanvasPt(canvas, e) {
+      const r = canvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+    }
+    function findPcbNode(pt) {
+      return pcbNodes.find(n => Math.abs(n.x - pt.x) <= 34 && Math.abs(n.y - pt.y) <= 18);
+    }
+
+    if (pcbCanvas) {
+      loadPcbPresetToCanvas('bldc');
+      pcbCanvas.addEventListener('mousedown', e => {
+        const pt = getCanvasPt(pcbCanvas, e);
+        const hit = findPcbNode(pt);
+        if (pcbPlaceType && !hit) {
+          savePcbHistory();
+          pcbNodes.push({ id: Date.now(), type: pcbPlaceType, label: pcbPlaceType, x: snap(pt.x), y: snap(pt.y) });
+          drawPcbCanvas();
+          return;
+        }
+        if (pcbMode === 'delete' && hit) {
+          savePcbHistory();
+          pcbNodes = pcbNodes.filter(n => n.id !== hit.id);
+          pcbWires = pcbWires.filter(w => w.from !== hit.id && w.to !== hit.id);
+          drawPcbCanvas();
+        } else if (pcbMode === 'wire' && hit) {
+          if (!pcbWireStart) { pcbWireStart = hit; }
+          else if (pcbWireStart.id !== hit.id) {
+            savePcbHistory();
+            pcbWires.push({ from: pcbWireStart.id, to: hit.id });
+            pcbWireStart = null;
+          } else { pcbWireStart = null; }
+          drawPcbCanvas();
+        } else if (hit) {
+          savePcbHistory();
+          pcbDragging = hit;
+        }
+      });
+      pcbCanvas.addEventListener('mousemove', e => {
+        if (!pcbDragging) return;
+        const pt = getCanvasPt(pcbCanvas, e);
+        pcbDragging.x = snap(Math.max(40, Math.min(pcbCanvas.width - 40, pt.x)));
+        pcbDragging.y = snap(Math.max(24, Math.min(pcbCanvas.height - 24, pt.y)));
+        drawPcbCanvas();
+      });
+      window.addEventListener('mouseup', () => { pcbDragging = null; });
+    }
+
+    document.querySelectorAll('.pcb-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pcbMode = btn.dataset.pcbMode;
+        pcbPlaceType = null;
+        pcbWireStart = null;
+        document.querySelectorAll('.pcb-mode-btn').forEach(b => b.classList.remove('bg-cyan-500/25', 'border-cyan-400/50', 'text-cyan-200'));
+        btn.classList.add('bg-cyan-500/25', 'border-cyan-400/50', 'text-cyan-200');
+        drawPcbCanvas();
+      });
+    });
+    document.querySelectorAll('.pcb-comp-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pcbPlaceType = btn.dataset.pcbComp;
+        pcbMode = 'move';
+        if (typeof toast === 'function') toast(`Click anywhere on canvas to place ${pcbPlaceType}.`, 'info');
+      });
+    });
+    document.getElementById('pcbLoadPresetCanvasBtn')?.addEventListener('click', () => {
+      loadPcbPresetToCanvas(document.getElementById('pcbPresetSelect')?.value || 'bldc');
+      if (typeof toast === 'function') toast('Preset schematic loaded onto canvas.', 'success');
+    });
+    document.getElementById('pcbUndoBtn')?.addEventListener('click', () => {
+      if (!pcbHistory.length) return;
+      const prev = JSON.parse(pcbHistory.pop());
+      pcbNodes = prev.pcbNodes; pcbWires = prev.pcbWires;
+      drawPcbCanvas();
+    });
+    document.getElementById('pcbClearCanvasBtn')?.addEventListener('click', () => {
+      savePcbHistory(); pcbNodes = []; pcbWires = []; drawPcbCanvas();
+    });
+    function dlBlob(content, name, mime) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+    document.getElementById('pcbExportSvgBtn')?.addEventListener('click', () => {
+      const wiresSvg = pcbWires.map(w => {
+        const a = pcbNodes.find(n => n.id === w.from), b = pcbNodes.find(n => n.id === w.to);
+        return (a && b) ? `<polyline points="${a.x},${a.y} ${b.x},${a.y} ${b.x},${b.y}" fill="none" stroke="#34d399" stroke-width="2"/>` : '';
+      }).join('');
+      const nodesSvg = pcbNodes.map(n => `<rect x="${n.x-32}" y="${n.y-16}" width="64" height="32" rx="6" fill="#0d1d2e" stroke="${PCB_COLORS[n.type]||'#38bdf8'}" stroke-width="2"/><text x="${n.x}" y="${n.y+4}" fill="#e2e8f0" font-size="10" font-family="monospace" text-anchor="middle">${n.label||n.type}</text>`).join('');
+      dlBlob(`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" style="background:#06111b">${wiresSvg}${nodesSvg}</svg>`, 'chavpk_pcb_schematic.svg', 'image/svg+xml');
+    });
+    document.getElementById('pcbExportJsonBtn')?.addEventListener('click', () => {
+      dlBlob(JSON.stringify({ app: 'CHAVPK Robotics PCB Designer', exportedAt: new Date().toISOString(), nodes: pcbNodes, nets: pcbWires }, null, 2), 'chavpk_pcb_netlist.json', 'application/json');
+    });
+
+    // D) 3D Printing Parametric Live Isometric Preview + STL Export + Send to Shop
+    const p3dCanvas = document.getElementById('p3dPreviewCanvas');
+    const p3dCtx = p3dCanvas ? p3dCanvas.getContext('2d') : null;
+    const FILAMENT_META = {
+      '1.24|1.2': 'Nozzle: 215°C · Bed: 60°C · Tensile: 55 MPa · Walls: 3–4 (PLA+)',
+      '1.27|1.6': 'Nozzle: 240°C · Bed: 80°C · Tensile: 50 MPa · Walls: 4 (PETG)',
+      '1.04|1.8': 'Nozzle: 255°C · Bed: 105°C · Tensile: 42 MPa · Enclosure Req (ABS)',
+      '1.15|4.5': 'Nozzle: 280°C · Bed: 90°C · Tensile: 105 MPa · Hardened Nozzle (Nylon-CF)',
+      '1.21|2.8': 'Nozzle: 225°C · Bed: 50°C · Shore: 95A · Direct Drive (TPU)',
+    };
+    function renderP3dPreview() {
+      if (!p3dCtx || !p3dCanvas) return;
+      const L = Math.max(20, Number(document.getElementById('p3dLen')?.value) || 120);
+      const W = Math.max(20, Number(document.getElementById('p3dWid')?.value) || 80);
+      const H = Math.max(10, Number(document.getElementById('p3dHei')?.value) || 45);
+      const wall = Math.max(0.8, Number(document.getElementById('p3dWall')?.value) || 2.4);
+      const infill = Math.max(10, Math.min(100, Number(document.getElementById('p3dInfill')?.value) || 40));
+      const matVal = document.getElementById('p3dMat')?.value || '1.24|1.2';
+      const metaEl = document.getElementById('p3dMaterialSpecs');
+      if (metaEl) metaEl.textContent = FILAMENT_META[matVal] || FILAMENT_META['1.24|1.2'];
+
+      const cw = p3dCanvas.width, ch = p3dCanvas.height;
+      p3dCtx.fillStyle = '#050f18';
+      p3dCtx.fillRect(0, 0, cw, ch);
+      const maxDim = Math.max(L, W, H, 1);
+      const s = 115 / maxDim;
+      const ox = cw / 2, oy = ch / 2 + H * s * 0.4;
+      const iso = (x, y, z) => [ox + (x - y) * 0.866 * s, oy + (x + y) * 0.45 * s - z * s];
+
+      const p = [
+        iso(-L/2, -W/2, 0), iso(L/2, -W/2, 0), iso(L/2, W/2, 0), iso(-L/2, W/2, 0),
+        iso(-L/2, -W/2, H), iso(L/2, -W/2, H), iso(L/2, W/2, H), iso(-L/2, W/2, H),
+      ];
+      // Faces
+      const drawFace = (idxs, fill) => {
+        p3dCtx.beginPath();
+        p3dCtx.moveTo(p[idxs[0]][0], p[idxs[0]][1]);
+        idxs.slice(1).forEach(i => p3dCtx.lineTo(p[i][0], p[i][1]));
+        p3dCtx.closePath();
+        p3dCtx.fillStyle = fill;
+        p3dCtx.fill();
+        p3dCtx.strokeStyle = '#34d399';
+        p3dCtx.lineWidth = 1.6;
+        p3dCtx.stroke();
+      };
+      drawFace([0, 3, 7, 4], 'rgba(16,185,129,0.22)');
+      drawFace([1, 2, 6, 5], 'rgba(6,182,212,0.26)');
+      drawFace([2, 3, 7, 6], 'rgba(34,211,238,0.18)');
+      drawFace([4, 5, 6, 7], 'rgba(52,211,153,0.34)');
+      // Label
+      p3dCtx.fillStyle = '#e2e8f0';
+      p3dCtx.font = '11px monospace';
+      p3dCtx.fillText(`${L} × ${W} × ${H} mm · Wall ${wall}mm · Infill ${infill}%`, 12, 18);
+    }
+    ['p3dLen', 'p3dWid', 'p3dHei', 'p3dWall', 'p3dInfill', 'p3dMat', 'p3dPart'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', renderP3dPreview);
+      document.getElementById(id)?.addEventListener('change', renderP3dPreview);
+    });
+    renderP3dPreview();
+
+    function buildBoxStl(L, W, H, name = 'CHAVPK_Part') {
+      const f = (n, v1, v2, v3) => `facet normal ${n}\n  outer loop\n    vertex ${v1}\n    vertex ${v2}\n    vertex ${v3}\n  endloop\nendfacet\n`;
+      const x = L / 2, y = W / 2, z = H;
+      const tris = [
+        ['0 0 -1', `${-x} ${-y} 0`, `${x} ${y} 0`, `${x} ${-y} 0`],
+        ['0 0 -1', `${-x} ${-y} 0`, `${-x} ${y} 0`, `${x} ${y} 0`],
+        ['0 0 1', `${-x} ${-y} ${z}`, `${x} ${-y} ${z}`, `${x} ${y} ${z}`],
+        ['0 0 1', `${-x} ${-y} ${z}`, `${x} ${y} ${z}`, `${-x} ${y} ${z}`],
+        ['0 -1 0', `${-x} ${-y} 0`, `${x} ${-y} 0`, `${x} ${-y} ${z}`],
+        ['0 -1 0', `${-x} ${-y} 0`, `${x} ${-y} ${z}`, `${-x} ${-y} ${z}`],
+        ['0 1 0', `${-x} ${y} 0`, `${x} ${y} ${z}`, `${x} ${y} 0`],
+        ['0 1 0', `${-x} ${y} 0`, `${-x} ${y} ${z}`, `${x} ${y} ${z}`],
+        ['-1 0 0', `${-x} ${-y} 0`, `${-x} ${y} ${z}`, `${-x} ${y} 0`],
+        ['-1 0 0', `${-x} ${-y} 0`, `${-x} ${-y} ${z}`, `${-x} ${y} ${z}`],
+        ['1 0 0', `${x} ${-y} 0`, `${x} ${y} 0`, `${x} ${y} ${z}`],
+        ['1 0 0', `${x} ${-y} 0`, `${x} ${y} ${z}`, `${x} ${-y} ${z}`],
+      ];
+      return `solid ${name}\n${tris.map(t => f(...t)).join('')}endsolid ${name}\n`;
+    }
+    document.getElementById('downloadStlBtn')?.addEventListener('click', () => {
+      const L = Number(document.getElementById('p3dLen')?.value) || 120;
+      const W = Number(document.getElementById('p3dWid')?.value) || 80;
+      const H = Number(document.getElementById('p3dHei')?.value) || 45;
+      dlBlob(buildBoxStl(L, W, H, 'CHAVPK_Custom_Part'), `chavpk_part_${L}x${W}x${H}.stl`, 'model/stl');
+      if (typeof toast === 'function') toast('Parametric ASCII .STL exported!', 'success');
+    });
+
+    // E) 13. Robot Parts Shop (Scale Tiers, Google Lens, GPS Hub Tracker, Shareable STL, AI Studio, Cart)
+    const SHOP_HUBS = [
+      { name: 'Ludhiana Fulfillment Hub, Punjab', lat: 30.9010, lng: 75.8573 },
+      { name: 'Jagadhri HQ & 3D Print Farm, Haryana', lat: 30.1681, lng: 77.2995 },
+      { name: 'Gurugram Robotics Depot, NCR', lat: 28.4595, lng: 77.0266 },
+      { name: 'Bengaluru AI Hardware Hub, Karnataka', lat: 12.9716, lng: 77.5946 },
+      { name: 'Pune Industrial Cell Hub, Maharashtra', lat: 18.5204, lng: 73.8567 },
+      { name: 'Mumbai West Port Depot, Maharashtra', lat: 19.0760, lng: 72.8777 },
+    ];
+    let shopCatalog = [
+      { id: 'sp-mg996', name: 'Servo Motor Bracket (MG996R)', cat: '3D Printed', scale: 'small', price: 299, bulk: 210, is3d: true, dims: [65, 42, 30], mat: 'PETG', tag: 'STL Ready' },
+      { id: 'sp-grip', name: 'Adaptive Gripper Jaw Pair', cat: '3D Printed', scale: 'small', price: 649, bulk: 480, is3d: true, dims: [110, 58, 36], mat: 'Nylon-CF', tag: 'STL Ready' },
+      { id: 'sp-lidar-mnt', name: '3D LiDAR Tower Mount', cat: '3D Printed', scale: 'medium', price: 899, bulk: 650, is3d: true, dims: [95, 95, 72], mat: 'ABS', tag: 'STL Ready' },
+      { id: 'sp-wrist', name: 'HUMANOID-MK1 Wrist Housing', cat: '3D Printed', scale: 'medium', price: 2450, bulk: 1850, is3d: true, dims: [140, 90, 68], mat: 'Nylon-CF', tag: 'STL Ready' },
+      { id: 'sp-gimbal', name: 'Stereo Camera Gimbal Shell', cat: '3D Printed', scale: 'small', price: 540, bulk: 390, is3d: true, dims: [82, 64, 48], mat: 'PLA+', tag: 'STL Ready' },
+      { id: 'sp-rplidar', name: 'RPLIDAR A2M8 360° Laser Scanner', cat: 'Sensor', scale: 'medium', price: 24900, bulk: 21800, is3d: false, tag: '16m Range' },
+      { id: 'sp-realsense', name: 'Intel RealSense D435i Depth Camera', cat: 'Sensor', scale: 'medium', price: 32500, bulk: 28900, is3d: false, tag: 'IMU + RGB-D' },
+      { id: 'sp-bmi088', name: 'Dual IMU Module (Bosch BMI088)', cat: 'Sensor', scale: 'small', price: 1850, bulk: 1350, is3d: false, tag: 'SPI/I2C' },
+      { id: 'sp-odrive', name: 'ODrive S1 FOC BLDC Controller', cat: 'Controller', scale: 'large', price: 14900, bulk: 12400, is3d: false, tag: '48V 80A' },
+      { id: 'sp-harm', name: 'Harmonic Drive Actuator (30 Nm)', cat: 'Actuator', scale: 'large', price: 48500, bulk: 42000, is3d: false, tag: 'Zero-Backlash' },
+      { id: 'sp-bms', name: 'Smart LiFePO4 12S BMS (CAN-FD)', cat: 'Power', scale: 'large', price: 8900, bulk: 7200, is3d: false, tag: '60A Cont.' },
+      { id: 'sp-stm32', name: 'STM32H7 Robotics Flight/Control PCB', cat: 'Controller', scale: 'small', price: 4200, bulk: 3400, is3d: false, tag: '480 MHz' },
+    ];
+    let shopScale = 'all';
+    let shopCart = [];
+
+    function renderShopCatalog() {
+      const grid = document.getElementById('shopCatalogGrid');
+      if (!grid) return;
+      const q = (document.getElementById('shopSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = shopCatalog.filter(p => (shopScale === 'all' || p.scale === shopScale) && (!q || `${p.name} ${p.cat} ${p.tag} ${p.mat || ''}`.toLowerCase().includes(q)));
+      grid.innerHTML = filtered.map(p => `
+        <div class="p-4 rounded-2xl bg-panel2/80 border border-slate-700/80 hover:border-amber-400/50 transition flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-bold text-white text-xs leading-snug">${p.name}</div>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-semibold uppercase shrink-0 ${p.is3d ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/35' : 'bg-cyan-500/15 text-cyan-300 border border-cyan-400/35'}">${p.cat}</span>
+            </div>
+            <div class="flex items-center gap-2 text-[10px] text-slate-400">
+              <span class="uppercase font-mono text-amber-200">${p.scale} scale</span>
+              <span>·</span>
+              <span>${p.tag}${p.mat ? ' · ' + p.mat : ''}</span>
+            </div>
+            <div class="flex items-baseline gap-2 pt-1">
+              <span class="text-base font-extrabold text-emerald-300 font-mono">₹${p.price.toLocaleString('en-IN')}</span>
+              <span class="text-[10px] text-slate-400 font-mono">Bulk 25+: ₹${p.bulk.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-add-cart="${p.id}" class="flex-1 py-1.5 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-100 font-semibold text-[11px]">Add to Cart</button>
+            ${p.is3d ? `<button type="button" data-dl-stl="${p.id}" class="py-1.5 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 font-semibold text-[10px]">.STL</button>` : ''}
+            <button type="button" data-share-part="${p.id}" class="py-1.5 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[10px]">Share</button>
+          </div>
+        </div>
+      `).join('') || '<div class="col-span-2 p-6 text-center text-slate-400 bg-panel2/50 rounded-2xl border border-slate-800">No parts match your filter.</div>';
+
+      grid.querySelectorAll('[data-add-cart]').forEach(b => b.addEventListener('click', () => {
+        const part = shopCatalog.find(x => x.id === b.dataset.addCart);
+        if (!part) return;
+        const ex = shopCart.find(c => c.id === part.id);
+        if (ex) ex.qty++; else shopCart.push({ ...part, qty: 1 });
+        renderShopCart();
+        if (typeof toast === 'function') toast(`Added ${part.name} to cart.`, 'success');
+      }));
+      grid.querySelectorAll('[data-dl-stl]').forEach(b => b.addEventListener('click', () => {
+        const part = shopCatalog.find(x => x.id === b.dataset.dlStl);
+        if (!part) return;
+        const [L, W, H] = part.dims || [80, 60, 40];
+        dlBlob(buildBoxStl(L, W, H, part.id), `${part.id}.stl`, 'model/stl');
+        if (typeof toast === 'function') toast(`Downloaded ${part.id}.stl`, 'success');
+      }));
+      grid.querySelectorAll('[data-share-part]').forEach(b => b.addEventListener('click', () => {
+        const part = shopCatalog.find(x => x.id === b.dataset.sharePart);
+        if (!part) return;
+        const spec = `CHAVPK Robot Part: ${part.name} | ₹${part.price} (Bulk: ₹${part.bulk}) | Scale: ${part.scale} | ${part.tag}`;
+        navigator.clipboard?.writeText(spec).catch(() => {});
+        if (typeof toast === 'function') toast('Part spec copied to clipboard for sharing!', 'success');
+      }));
+    }
+
+    function renderShopCart() {
+      const box = document.getElementById('shopCartItems');
+      const countEl = document.getElementById('shopCartCount');
+      const subEl = document.getElementById('shopCartSubtotal');
+      const gstEl = document.getElementById('shopCartGst');
+      const totEl = document.getElementById('shopCartTotal');
+      const totalQty = shopCart.reduce((s, c) => s + c.qty, 0);
+      const sub = shopCart.reduce((s, c) => s + (c.qty >= 25 ? c.bulk : c.price) * c.qty, 0);
+      const gst = Math.round(sub * 0.18);
+      if (countEl) countEl.textContent = `${totalQty} item${totalQty === 1 ? '' : 's'}`;
+      if (subEl) subEl.textContent = `₹${sub.toLocaleString('en-IN')}`;
+      if (gstEl) gstEl.textContent = `₹${gst.toLocaleString('en-IN')}`;
+      if (totEl) totEl.textContent = `₹${(sub + gst).toLocaleString('en-IN')}`;
+      if (!box) return;
+      if (!shopCart.length) {
+        box.innerHTML = 'Your cart is empty. Add 3D-printed or sensor parts to build a quote.';
+        return;
+      }
+      box.innerHTML = shopCart.map(c => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-panel2 border border-slate-800">
+          <div class="min-w-0 flex-1">
+            <div class="text-white font-semibold truncate">${c.name}</div>
+            <div class="text-[10px] text-emerald-300 font-mono">₹${(c.qty >= 25 ? c.bulk : c.price).toLocaleString('en-IN')} × ${c.qty}</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-qty-d="${c.id}" class="w-5 h-5 rounded bg-slate-800 text-white">-</button>
+            <button type="button" data-qty-u="${c.id}" class="w-5 h-5 rounded bg-slate-800 text-white">+</button>
+          </div>
+        </div>
+      `).join('');
+      box.querySelectorAll('[data-qty-d]').forEach(b => b.addEventListener('click', () => {
+        const it = shopCart.find(x => x.id === b.dataset.qtyD);
+        if (it) { it.qty--; if (it.qty <= 0) shopCart = shopCart.filter(x => x.id !== it.id); renderShopCart(); }
+      }));
+      box.querySelectorAll('[data-qty-u]').forEach(b => b.addEventListener('click', () => {
+        const it = shopCart.find(x => x.id === b.dataset.qtyU);
+        if (it) { it.qty++; renderShopCart(); }
+      }));
+    }
+
+    document.querySelectorAll('.shop-scale-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        shopScale = btn.dataset.shopScale;
+        document.querySelectorAll('.shop-scale-btn').forEach(b => b.classList.remove('bg-amber-500/25', 'border-amber-400/50', 'text-amber-200', 'font-semibold'));
+        btn.classList.add('bg-amber-500/25', 'border-amber-400/50', 'text-amber-200', 'font-semibold');
+        renderShopCatalog();
+      });
+    });
+    document.getElementById('shopSearchInput')?.addEventListener('input', renderShopCatalog);
+
+    // Send custom part from 3D Printing Lab straight to Parts Shop
+    document.getElementById('sendP3dToShopBtn')?.addEventListener('click', () => {
+      const L = Number(document.getElementById('p3dLen')?.value) || 120;
+      const W = Number(document.getElementById('p3dWid')?.value) || 80;
+      const H = Number(document.getElementById('p3dHei')?.value) || 45;
+      const costText = document.getElementById('p3dCost')?.textContent || '₹250';
+      const baseCost = Math.max(199, parseInt(costText.replace(/\D/g, ''), 10) || 250);
+      const id = 'sp-custom-' + Date.now();
+      shopCatalog.unshift({
+        id, name: `Custom 3D Part (${L}×${W}×${H}mm)`, cat: '3D Printed', scale: 'small',
+        price: baseCost * 2, bulk: Math.round(baseCost * 1.45), is3d: true, dims: [L, W, H], mat: 'Custom', tag: 'STL Ready'
+      });
+      if (typeof switchRobTab === 'function') switchRobTab('shop');
+      renderShopCatalog();
+      if (typeof toast === 'function') toast('Custom 3D part listed in Robot Parts Shop!', 'success');
+    });
+
+    // GPS Haversine distance to nearest CHAVPK hub
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+    document.getElementById('shopGpsTrackBtn')?.addEventListener('click', () => {
+      const textEl = document.getElementById('shopGpsText');
+      const etaEl = document.getElementById('shopGpsEta');
+      if (!navigator.geolocation) {
+        if (textEl) textEl.textContent = 'Geolocation unavailable — showing Ludhiana, Punjab hub.';
+        return;
+      }
+      if (textEl) textEl.textContent = 'Acquiring GPS coordinates…';
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude } = pos.coords;
+        let best = SHOP_HUBS[0], bestD = Infinity;
+        SHOP_HUBS.forEach(h => { const d = haversineKm(latitude, longitude, h.lat, h.lng); if (d < bestD) { bestD = d; best = h; } });
+        const eta = bestD < 80 ? 'Same-Day / 12h' : (bestD < 350 ? '24–48h Express' : '2–4 Days Air');
+        if (textEl) textEl.textContent = `GPS locked · Nearest: ${best.name} (${bestD.toFixed(1)} km away)`;
+        if (etaEl) etaEl.textContent = `ETA: ${eta}`;
+        if (typeof toast === 'function') toast(`Nearest Hub: ${best.name} (${bestD.toFixed(0)} km)`, 'success');
+      }, () => {
+        if (textEl) textEl.textContent = 'GPS permission denied — Defaulting to Ludhiana, Punjab (24–48h).';
+        if (etaEl) etaEl.textContent = 'ETA: 24–48h';
+      }, { timeout: 7000 });
+    });
+
+    // Google Lens-Style Visual Upload / Camera Match
+    function handleLensFile(file) {
+      if (!file) return;
+      const wrap = document.getElementById('shopLensPreviewWrap');
+      const img = document.getElementById('shopLensPreviewImg');
+      const resEl = document.getElementById('shopLensMatchResult');
+      const hint = document.getElementById('shopLensHint');
+      if (wrap) wrap.classList.remove('hidden');
+      if (hint) hint.classList.add('hidden');
+      if (file.type.startsWith('image/') && img) {
+        img.src = URL.createObjectURL(file);
+        img.classList.remove('hidden');
+      } else if (img) {
+        img.classList.add('hidden');
+      }
+      const fn = file.name.toLowerCase();
+      let matches = shopCatalog.filter(p => /lidar|cam|imu|servo|grip|wrist|motor|bms|pcb|bracket/.test(fn) && p.name.toLowerCase().includes(fn.match(/lidar|cam|imu|servo|grip|wrist|motor|bms|pcb|bracket/)[0]));
+      if (!matches.length) matches = shopCatalog.slice(0, 3);
+      if (resEl) {
+        resEl.innerHTML = `<div class="text-purple-300 font-bold">Visual Match (${file.name}):</div>` +
+          matches.slice(0, 2).map(m => `<div class="text-emerald-200">• ${m.name} (₹${m.price.toLocaleString('en-IN')})</div>`).join('');
+      }
+      if (typeof toast === 'function') toast(`Lens matched ${matches.length} part(s) for ${file.name}.`, 'success');
+    }
+    document.getElementById('shopLensOpenBtn')?.addEventListener('click', () => document.getElementById('shopLensFileInput')?.click());
+    document.getElementById('shopLensFileInput')?.addEventListener('change', e => handleLensFile(e.target.files?.[0]));
+    document.getElementById('shopLensCameraInput')?.addEventListener('change', e => handleLensFile(e.target.files?.[0]));
+
+    // Shop AI Studio Advisor
+    document.getElementById('shopAiForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('shopAiInput');
+      const box = document.getElementById('shopAiMessages');
+      const model = document.getElementById('shopAiModelSelect')?.value || 'Yantra Parts Advisor';
+      const q = (inp?.value || '').trim();
+      if (!q || !box) return;
+      box.innerHTML += `<div class="text-slate-200"><strong>You:</strong> ${q.replace(/</g, '&lt;')}</div>`;
+      const ql = q.toLowerCase();
+      let recs = shopCatalog.filter(p => (ql.includes('3d') && p.is3d) || (ql.includes('sensor') && p.cat === 'Sensor') || (ql.includes('large') && p.scale === 'large') || (ql.includes('small') && p.scale === 'small') || (ql.includes('lidar') && p.id.includes('lidar')) || (ql.includes('humanoid') && p.id.includes('wrist')));
+      if (!recs.length) recs = shopCatalog.slice(0, 3);
+      box.innerHTML += `<div class="text-emerald-200"><strong>${model}:</strong> Recommended build pack: ${recs.slice(0, 3).map(r => `${r.name} (₹${r.price.toLocaleString('en-IN')})`).join(', ')}. Use Scale filters above for 25+ bulk discounts.</div>`;
+      box.scrollTop = box.scrollHeight;
+      inp.value = '';
+    });
+
+    document.getElementById('shopShareBomBtn')?.addEventListener('click', () => {
+      dlBlob(JSON.stringify({ app: 'CHAVPK Robot Parts Shop BOM', exportedAt: new Date().toISOString(), items: shopCart }, null, 2), 'chavpk_parts_bom.json', 'application/json');
+      if (typeof toast === 'function') toast('Shareable BOM JSON exported.', 'success');
+    });
+    document.getElementById('shopCheckoutBtn')?.addEventListener('click', () => {
+      if (!shopCart.length) { if (typeof toast === 'function') toast('Add at least one part to checkout.', 'info'); return; }
+      const sub = shopCart.reduce((s, c) => s + (c.qty >= 25 ? c.bulk : c.price) * c.qty, 0);
+      const total = Math.round(sub * 1.18);
+      if (typeof openPaymentGatewayModal === 'function') {
+        openPaymentGatewayModal(`Robot Parts Shop Order (${shopCart.length} SKU)`, total);
+      } else {
+        if (typeof showView === 'function') showView('billing');
+        if (typeof toast === 'function') toast(`Order total ₹${total.toLocaleString('en-IN')} ready in Billing.`, 'success');
+      }
+    });
+
+    renderShopCatalog();
+    renderShopCart();
+  })();
+  </script>
+
 </body>
 </html>
