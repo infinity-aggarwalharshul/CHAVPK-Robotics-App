@@ -1,3 +1,37 @@
 {
-    "DockerRun.DisableDockerrc": true
+    "DockerRun.DisableDockerrc": true,
+    "cSpell.words": [
+        "Aggarwal",
+        "Automations",
+        "BCCI",
+        "chavpk",
+        "Cobot",
+        "Depts",
+        "Deutsch",
+        "Doosan",
+        "FANUC",
+        "Français",
+        "gyroid",
+        "Hackathons",
+        "Harshul",
+        "Haryana",
+        "maplayer",
+        "Mult",
+        "Omron",
+        "PAAS",
+        "PETG",
+        "Qwen",
+        "rclpy",
+        "Stäubli",
+        "toggleable",
+        "Tokenisation",
+        "Topo",
+        "Workcell",
+        "Xplore",
+        "Yantra",
+        "Yaskawa",
+        "العربية",
+        "चैतन्य",
+        "यन्त्र"
+    ]
 }
