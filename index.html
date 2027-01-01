@@ -266,9 +266,20 @@
           <span id="coreUpdateStatus">Auto-Update: v9.0</span>
         </button>
 
-        <button id="topRoboticsBtn" type="button" data-route="robotics" class="nav-route hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-[11px] font-semibold text-cyan-200 transition whitespace-nowrap">
-          <span>Robotics</span>
-        </button>
+        <select id="topRoboticsBtn" aria-label="Robotics Hub" title="Robotics Hub Navigator"
+          class="bg-panel2 text-cyan-200 text-[11px] font-semibold rounded-full border border-cyan-400/40 hover:border-cyan-400/75 px-2.5 py-1.5 max-w-[130px] sm:max-w-[165px] focus:outline-none focus:border-cyan-300 cursor-pointer">
+          <option value="">Robotics Hub</option>
+          <option value="software">1. Software</option>
+          <option value="hardware">2. Hardware</option>
+          <option value="humanoid">3. Humanoid Robots</option>
+          <option value="autonomous">4. Autonomous Robots (Turbo)</option>
+          <option value="research">5. Research &amp; Neural AI</option>
+          <option value="marketing">6. Marketing</option>
+          <option value="cad">7. AutoCAD 2D &amp; 3D Studio</option>
+          <option value="print3d">8. 3D Printing</option>
+          <option value="clientquery">9. Client Query Spec</option>
+          <option value="__open_new_tab__">↗ Open Hub in New Tab</option>
+        </select>
 
         <button id="turboToggleBtn" type="button" title="Toggle Antigravity-style Turbo Mode"
           class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/35 text-[11px] font-semibold text-amber-200 transition whitespace-nowrap">
@@ -611,7 +622,7 @@
         </div>
 
         <!-- SYSTEMATIC HIERARCHICAL ACCORDION / SCROLL TREE (per app.jpeg) -->
-        <div id="robHierarchyWrap" class="rounded-2xl bg-slate-950/80 border border-cyan-400/30 p-4 space-y-2">
+        <div id="robHierarchyWrap" aria-hidden="true" class="hidden rounded-2xl bg-slate-950/80 border border-cyan-400/30 p-4 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <button type="button" id="robTreeMasterToggle" class="flex items-center gap-2 text-left group">
               <span class="rob-tree-chevron open text-cyan-300 text-sm" id="robTreeMasterChevron">▶</span>
@@ -1011,13 +1022,13 @@
         <div id="rob-panel-clientquery" class="rob-panel hidden space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-lg font-bold text-amber-300">Enterprise Client Query Checklist (9-Point AI Spec)</h3>
+              <h3 class="text-lg font-bold text-amber-300">Enterprise Client Query (9-Point AI Spec)</h3>
               <p class="text-xs text-slate-400">Interactive governance, legal, tokenization, orchestration, and cloud pricing breakdown transcribed from your uploaded Client Query sheet.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10px] text-emerald-300 font-semibold">All 9/9 Spec Points Verified ✓</span>
               <button type="button" data-open-new-tab="robotics|clientquery" class="rob-open-tab-btn px-2.5 py-1.5 rounded-xl bg-panel2 border border-slate-600 text-amber-200 text-xs font-semibold">↗ New Tab</button>
-              <button id="toggleClientQueryImgBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold">Show/Hide Original Note</button>
+              <button id="toggleClientQueryImgBtn" type="button" aria-hidden="true" tabindex="-1" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold">Show/Hide Original Note</button>
             </div>
           </div>
           <div id="clientQueryImgWrap" class="hidden p-3 rounded-2xl bg-slate-950 border border-amber-400/30 flex justify-center">
@@ -1026,7 +1037,16 @@
           <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
             <div class="p-4 rounded-2xl bg-panel2/80 border border-cyan-400/25 space-y-1"><div class="text-cyan-300 font-bold">1. Guard Rails (AI)</div><p class="text-slate-400">Policy checks, PII scrubbing, prompt-injection shields, and hardware E-Stop interlock rules.</p></div>
             <div class="p-4 rounded-2xl bg-panel2/80 border border-emerald-400/25 space-y-1"><div class="text-emerald-300 font-bold">2. Observability (Login / Tracing / Logging)</div><p class="text-slate-400">Session audit logs, step-level DAG tracing, latency telemetry, and anomaly alerts.</p></div>
-            <div class="p-4 rounded-2xl bg-panel2/80 border border-amber-400/25 space-y-1"><div class="text-amber-300 font-bold">3. SOW — Legal Contract</div><p class="text-slate-400">Scope of work, SLA uptime terms, IP ownership clauses, milestones, and pre-registration disclaimers.</p></div>
+            <div class="p-4 rounded-2xl bg-panel2/80 border border-amber-400/40 hover:border-amber-300/70 transition space-y-2 flex flex-col justify-between">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-amber-300 font-bold">3. SOW — Legal Contract</div>
+                  <span id="sowSignedBadge" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-[10px] text-amber-200 font-semibold">0/4 Signed</span>
+                </div>
+                <p class="text-slate-400">Scope of work, SLA uptime terms, IP ownership clauses, milestones, and pre-registration disclaimers — with 4 inbuilt documents ready to review and digitally sign.</p>
+              </div>
+              <button id="openSowModalBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-amber-100 font-semibold text-xs transition flex items-center justify-center gap-1.5">✍ Open &amp; Sign Legal Documents (4)</button>
+            </div>
             <div class="p-4 rounded-2xl bg-panel2/80 border border-cyan-400/25 space-y-1"><div class="text-cyan-300 font-bold">4. LLM Cost (Model &amp; Tokenisation)</div><p class="text-slate-400">Compare Gemini, GPT-4o, Claude, DeepSeek, or local SLM costs by prompt &amp; output token ratios.</p></div>
             <div class="p-4 rounded-2xl bg-panel2/80 border border-purple-400/25 space-y-1"><div class="text-purple-300 font-bold">5. Agent-to-Agent (Orchestrator)</div><p class="text-slate-400">Multi-agent communication orchestrated via <strong>LangGraph / LangChain</strong> stateful DAG pipelines.</p></div>
             <div class="p-4 rounded-2xl bg-panel2/80 border border-emerald-400/25 space-y-1"><div class="text-emerald-300 font-bold">6. Per Word (Token Cost)</div><p class="text-slate-400">~1.33 tokens per English word; use the live estimator below to budget monthly volume.</p></div>
@@ -2271,20 +2291,6 @@
       if (viewId === 'gallery') setTimeout(() => { if (window.__renderGallery) window.__renderGallery(); }, 40);
     }
 
-    function openModuleInNewTab(viewId) {
-      if (!VIEW_TITLES[viewId]) return;
-      try {
-        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-          const url = new URL(window.location.href);
-          url.searchParams.set('view', viewId);
-          const win = window.open(url.toString(), '_blank', 'noopener');
-          if (win) { toast(`Opened ${VIEW_TITLES[viewId]} in a new tab.`, 'success'); closeDrawer(); return; }
-        }
-      } catch {}
-      showView(viewId);
-      toast(`Opened ${VIEW_TITLES[viewId]} inline.`);
-    }
-
     document.querySelectorAll('[data-open-tab]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); openModuleInNewTab(el.dataset.openTab); }));
     document.querySelectorAll('.nav-route').forEach(el => el.addEventListener('click', e => { if (el.dataset.route) { e.preventDefault(); showView(el.dataset.route); } }));
 
@@ -2311,7 +2317,7 @@
       document.getElementById('modalBody').innerHTML = html;
       modalOverlay.classList.remove('hidden');
     };
-    const closeModal = () => modalOverlay.classList.add('hidden');
+    const closeModal = () => { modalOverlay.classList.add('hidden'); const dlg = modalOverlay.firstElementChild; if (dlg) { dlg.classList.remove('max-w-4xl'); dlg.classList.add('max-w-2xl'); } };
     document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
     modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
 
@@ -3355,7 +3361,24 @@
       document.querySelectorAll('.rob-panel').forEach(p => p.classList.add('hidden'));
       document.querySelectorAll('.rob-tab-btn').forEach(b => b.classList.toggle('rob-tab-active', b.dataset.robTab === tab));
       document.getElementById(`rob-panel-${tab}`)?.classList.remove('hidden');
+      const topSel = document.getElementById('topRoboticsBtn');
+      if (topSel && topSel.tagName === 'SELECT') {
+        const hasOpt = Array.from(topSel.options).some(o => o.value === tab);
+        topSel.value = hasOpt ? tab : '';
+      }
     }
+    document.getElementById('topRoboticsBtn')?.addEventListener('change', e => {
+      const val = e.target.value;
+      if (!val) { showView('robotics'); return; }
+      if (val === '__open_new_tab__') {
+        e.target.value = '';
+        openModuleInNewTab('robotics');
+        return;
+      }
+      showView('robotics');
+      switchRobTab(val);
+      setTimeout(() => document.getElementById(`rob-panel-${val}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
+    });
 
     const ROB_COLOR_MAP = {
       cyan: {
@@ -3376,22 +3399,26 @@
     };
 
     function openModuleInNewTab(viewId, tabId) {
+      const targetView = viewId || 'robotics';
       try {
-        const base = window.location.href.split('?')[0].split('#')[0];
-        const params = new URLSearchParams();
-        params.set('view', viewId || 'robotics');
-        if (tabId) params.set('tab', tabId);
-        const url = `${base}?${params.toString()}`;
-        const win = window.open(url, '_blank', 'noopener');
-        if (!win) {
-          showView(viewId || 'robotics');
-          if (tabId && typeof switchRobTab === 'function') switchRobTab(tabId);
-          toast('Popup blocked — opened section inline instead.', 'info');
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          const base = window.location.href.split('?')[0].split('#')[0];
+          const params = new URLSearchParams();
+          params.set('view', targetView);
+          if (tabId) params.set('tab', tabId);
+          const url = `${base}?${params.toString()}`;
+          const win = window.open(url, '_blank', 'noopener');
+          if (win) {
+            toast(`Opened ${VIEW_TITLES[targetView] || targetView} in a new tab.`, 'success');
+            if (typeof closeDrawer === 'function') closeDrawer();
+            return;
+          }
         }
-      } catch {
-        showView(viewId || 'robotics');
-        if (tabId && typeof switchRobTab === 'function') switchRobTab(tabId);
-      }
+      } catch {}
+      showView(targetView);
+      if (tabId && typeof switchRobTab === 'function') switchRobTab(tabId);
+      if (typeof closeDrawer === 'function') closeDrawer();
+      toast(`Opened ${VIEW_TITLES[targetView] || targetView} inline.`, 'info');
     }
     window.openModuleInNewTab = openModuleInNewTab;
 
@@ -3948,10 +3975,344 @@
       toast('Downloaded sample G-Code!', 'success');
     });
 
-    // Client Query 9-Item Sheet Toggle & Live Token/Cloud Estimator
-    document.getElementById('toggleClientQueryImgBtn')?.addEventListener('click', () => {
-      document.getElementById('clientQueryImgWrap')?.classList.toggle('hidden');
-    });
+    // Client Query Original Note remains hidden per user request
+    document.getElementById('clientQueryImgWrap')?.classList.add('hidden');
+
+    // ==================== 3. SOW — LEGAL CONTRACT DIGITAL SIGNING SUITE ====================
+    const SOW_SIG_STORAGE_KEY = 'chavpk_sow_signatures_v1';
+    const SOW_DOCUMENTS = [
+      {
+        id: 'sow-master',
+        shortTitle: 'Master SOW',
+        title: 'Master Statement of Work (SOW) — Robotics & AI Deployment',
+        version: 'v1.0 • Pre-Registration Prototype',
+        summary: 'Defines project scope, deliverables, milestones, acceptance criteria, and commercial payment structure.',
+        clauses: [
+          ['1. Purpose & Scope of Work', 'CHAVPK Robotics ("Provider", pre-registration prototype) agrees to design, configure, integrate, and test the agreed robotics software, embedded firmware, AutoCAD/3D manufacturing specifications, and AI orchestration workflows for the Client identified below.'],
+          ['2. Deliverables & Milestones', 'Phase 1: Requirements discovery & 9-Point AI Specification sign-off. Phase 2: Architecture, CAD/simulation digital twin & guardrails validation. Phase 3: Sandbox deployment, observability telemetry setup, and user acceptance testing (UAT).'],
+          ['3. Acceptance Criteria', 'Each deliverable is deemed accepted upon written/digital sign-off by the Client or five (5) business days after delivery without a documented material defect report.'],
+          ['4. Commercial Terms & Pre-Registration Notice', 'Fees are calculated per the agreed tokenisation, cloud tier (SaaS/PaaS/IaaS), and private VPC database schedule. Note: This document is an inbuilt prototype template and must be reviewed by qualified legal counsel prior to formal execution.'],
+          ['5. Change Control & Termination', 'Any scope change requires a mutually signed written addendum. Either party may terminate for convenience with 30 days written notice or immediately for uncured material breach after 15 days notice.']
+        ]
+      },
+      {
+        id: 'sow-sla',
+        shortTitle: 'SLA & Guardrails',
+        title: 'Service Level Agreement (SLA) & AI Guardrails Addendum',
+        version: 'v1.0 • Pre-Registration Prototype',
+        summary: 'Uptime targets, incident response windows, AI safety guardrails, and observability audit standards.',
+        clauses: [
+          ['1. Availability & Uptime Targets', 'Target platform uptime for managed SaaS/PaaS tiers is 99.5% monthly (excluding scheduled maintenance notified 48 hours in advance). Dedicated IaaS/VPC deployments follow the agreed hardware redundancy profile.'],
+          ['2. AI Guardrails & Safety Controls', 'All production LLM and multi-agent orchestrator flows incorporate configurable policy checks, PII scrubbing filters, prompt-injection defenses, and human-in-the-loop escalation for high-impact robotics actuations.'],
+          ['3. Observability & Incident Logging', 'Provider maintains structured request tracing, login/session audit logs, latency metrics, and error telemetry for the contracted retention period.'],
+          ['4. Response Times', 'Severity 1 (critical outage/safety halt): 2-hour acknowledgment. Severity 2 (degraded feature): 8 business hours. Severity 3 (general query): 2 business days.'],
+          ['5. Service Credits & Prototype Caveat', 'SLA metrics represent target operating standards for this prototype template and are subject to formal commercial schedules upon company registration.']
+        ]
+      },
+      {
+        id: 'sow-nda-ip',
+        shortTitle: 'NDA & IP Ownership',
+        title: 'Mutual Non-Disclosure Agreement (NDA) & IP Ownership',
+        version: 'v1.0 • Pre-Registration Prototype',
+        summary: 'Protects confidential blueprints, models, weights, datasets, and clarifies background vs. foreground IP.',
+        clauses: [
+          ['1. Confidential Information', 'Both parties agree to keep strictly confidential all CAD files, firmware source code, robotic kinematics data, pricing sheets, prompts, evaluation logs, and business records disclosed during engagement.'],
+          ['2. Permitted Use & Exclusions', 'Confidential Information may be used solely to evaluate or perform the SOW. Obligations exclude information that is public, independently developed, or rightfully received from a third party without restriction.'],
+          ['3. Background Intellectual Property', 'CHAVPK Robotics retains all rights to its pre-existing libraries, UI frameworks, agent orchestration templates, and general robotics tooling ("Background IP").'],
+          ['4. Client Data & Foreground Deliverables', 'Upon full payment of agreed fees, Client owns all custom CAD outputs, client-specific configurations, and proprietary business datasets supplied by Client.'],
+          ['5. Survival & Legal Review', 'Confidentiality obligations survive for three (3) years following termination. Parties should confirm jurisdiction and dispute-resolution clauses with legal counsel before binding execution.']
+        ]
+      },
+      {
+        id: 'sow-dpa',
+        shortTitle: 'DPDP / GDPR DPA',
+        title: 'Cloud, API & Data Processing Addendum (DPDP Act 2023 / GDPR)',
+        version: 'v1.0 • Pre-Registration Prototype',
+        summary: 'Governs personal data processing, encryption, cross-border safeguards, and breach notification.',
+        clauses: [
+          ['1. Regulatory Alignment', 'This addendum is structured to support alignment with India\'s Digital Personal Data Protection (DPDP) Act, 2023 and the EU General Data Protection Regulation (GDPR) where applicable to personal data processed via the platform.'],
+          ['2. Data Security & Encryption', 'Data in transit is protected via TLS 1.2+ and data at rest via AES-256 encryption where supported by the chosen cloud/VPC tier. Access follows least-privilege role-based controls.'],
+          ['3. Purpose Limitation & Sub-processors', 'Personal data is processed strictly on documented Client instructions. Approved cloud/LLM API sub-processors are bound by equivalent security and confidentiality terms.'],
+          ['4. Data Subject Rights & Deletion', 'Provider assists Client in fulfilling access, correction, erasure, and export requests. Upon contract end, Client data is exported or securely purged within 30 days.'],
+          ['5. Security Incident Notification', 'In the event of a confirmed personal data breach affecting Client data, Provider notifies Client without undue delay (target: within 72 hours of confirmation) with known scope and remediation steps.']
+        ]
+      }
+    ];
+
+    function loadSowSignatures() {
+      const s = safeStorage.get(SOW_SIG_STORAGE_KEY, {});
+      return (s && typeof s === 'object') ? s : {};
+    }
+
+    function saveSowSignatures(sigs) {
+      safeStorage.set(SOW_SIG_STORAGE_KEY, sigs);
+      if (window.ChavpkDB && typeof window.ChavpkDB.put === 'function') {
+        window.ChavpkDB.put('settings', { id: SOW_SIG_STORAGE_KEY, value: sigs, updatedAt: new Date().toISOString() }).catch(() => {});
+      }
+    }
+
+    function updateSowBadge() {
+      const sigs = loadSowSignatures();
+      const count = SOW_DOCUMENTS.filter(d => sigs[d.id] && sigs[d.id].hash).length;
+      const badge = document.getElementById('sowSignedBadge');
+      if (!badge) return;
+      badge.textContent = count === SOW_DOCUMENTS.length ? `${count}/${SOW_DOCUMENTS.length} Signed ✓` : `${count}/${SOW_DOCUMENTS.length} Signed`;
+      badge.className = count === SOW_DOCUMENTS.length
+        ? 'px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[10px] text-emerald-300 font-semibold'
+        : 'px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-[10px] text-amber-200 font-semibold';
+    }
+
+    function buildSignedDocHtml(doc, rec) {
+      const clausesHtml = doc.clauses.map(([h, p]) =>
+        `<div style="margin-bottom:14px;"><h3 style="margin:0 0 4px;font-size:14px;color:#0f172a;">${escapeHtml(h)}</h3><p style="margin:0;font-size:13px;line-height:1.55;color:#334155;">${escapeHtml(p)}</p></div>`
+      ).join('');
+      const sigVisual = rec.sigMode === 'draw' && rec.sigData
+        ? `<img src="${rec.sigData}" alt="Digital signature" style="max-height:76px;max-width:280px;display:block;border-bottom:1px solid #334155;padding-bottom:4px;"/>`
+        : `<div style="font-family:Georgia,serif;font-style:italic;font-size:28px;color:#0f172a;border-bottom:1px solid #334155;padding-bottom:4px;display:inline-block;min-width:220px;">${escapeHtml(rec.sigText || rec.signerName)}</div>`;
+      return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(doc.title)} — Signed Copy</title></head>`
+        + `<body style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:820px;margin:32px auto;padding:32px;border:1px solid #cbd5e1;border-radius:12px;color:#0f172a;">`
+        + `<div style="border-bottom:2px solid #0891b2;padding-bottom:12px;margin-bottom:20px;">`
+        + `<div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#b45309;text-transform:uppercase;">Pre-Registration Prototype Template — Review With Legal Counsel</div>`
+        + `<h1 style="margin:6px 0 4px;font-size:22px;">${escapeHtml(doc.title)}</h1>`
+        + `<div style="font-size:12px;color:#475569;">CHAVPK Robotics (यन्त्र) • ${escapeHtml(doc.version)} • Document ID: ${escapeHtml(doc.id)}</div></div>`
+        + `${clausesHtml}`
+        + `<div style="margin-top:28px;padding:18px;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;">`
+        + `<div style="font-size:12px;font-weight:700;color:#166534;margin-bottom:10px;">✓ DIGITALLY SIGNED RECORD (CLIENT-SIDE SHA-256)</div>`
+        + `${sigVisual}`
+        + `<div style="margin-top:10px;font-size:12px;color:#1e293b;line-height:1.6;">`
+        + `<strong>Signer:</strong> ${escapeHtml(rec.signerName)} (${escapeHtml(rec.signerRole || 'Authorized Signatory')})<br/>`
+        + `<strong>Organization:</strong> ${escapeHtml(rec.signerOrg || 'N/A')} • <strong>Email:</strong> ${escapeHtml(rec.signerEmail || 'N/A')}<br/>`
+        + `<strong>Signed At (UTC):</strong> ${escapeHtml(rec.signedAt)}<br/>`
+        + `<strong>SHA-256 Digest:</strong> <code style="font-size:11px;word-break:break-all;">${escapeHtml(rec.hash)}</code>`
+        + `</div></div></body></html>`;
+    }
+
+    function openSowModal(activeDocId = SOW_DOCUMENTS[0].id) {
+      const sigs = loadSowSignatures();
+      const doc = SOW_DOCUMENTS.find(d => d.id === activeDocId) || SOW_DOCUMENTS[0];
+      const existing = sigs[doc.id] || null;
+      const dlg = modalOverlay.firstElementChild;
+      if (dlg) { dlg.classList.remove('max-w-2xl'); dlg.classList.add('max-w-4xl'); }
+
+      const tabsHtml = SOW_DOCUMENTS.map(d => {
+        const isActive = d.id === doc.id;
+        const isSigned = Boolean(sigs[d.id] && sigs[d.id].hash);
+        return `<button type="button" data-sow-tab="${d.id}" class="px-3 py-2 rounded-xl text-[11px] font-semibold border transition flex items-center gap-1.5 ${
+          isActive ? 'bg-amber-500/25 border-amber-300 text-amber-100' : 'bg-panel2/80 border-slate-700 text-slate-300 hover:border-amber-400/50'
+        }"><span>${escapeHtml(d.shortTitle)}</span><span class="px-1.5 py-0.2 rounded-full text-[9px] ${isSigned ? 'bg-emerald-500/25 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${isSigned ? '✓' : 'Pending'}</span></button>`;
+      }).join('');
+
+      const clausesHtml = doc.clauses.map(([h, p]) =>
+        `<div class="space-y-0.5"><div class="text-xs font-bold text-amber-200">${escapeHtml(h)}</div><p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">${escapeHtml(p)}</p></div>`
+      ).join('');
+
+      const signedCardHtml = existing ? `
+        <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/40 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-emerald-300">✓ Verified Digital Signature Recorded</div>
+            <span class="text-[10px] font-mono text-emerald-200/90">${escapeHtml(existing.signedAt)}</span>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3 text-[11px]">
+            <div class="space-y-1 text-slate-200">
+              <div><span class="text-slate-400">Signer:</span> <strong>${escapeHtml(existing.signerName)}</strong></div>
+              <div><span class="text-slate-400">Role / Org:</span> ${escapeHtml(existing.signerRole || '—')} • ${escapeHtml(existing.signerOrg || '—')}</div>
+              <div><span class="text-slate-400">Email:</span> ${escapeHtml(existing.signerEmail || '—')}</div>
+              <div><span class="text-slate-400">SHA-256:</span> <code class="text-[10px] text-cyan-200 break-all">${escapeHtml(existing.hash)}</code></div>
+            </div>
+            <div class="flex items-center justify-center p-3 rounded-xl bg-slate-950/90 border border-emerald-400/25 min-h-[82px]">
+              ${existing.sigMode === 'draw' && existing.sigData
+                ? `<img src="${existing.sigData}" alt="Saved signature" class="max-h-16 max-w-full invert"/>`
+                : `<div class="text-2xl italic font-serif text-emerald-200">${escapeHtml(existing.sigText || existing.signerName)}</div>`}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="sowDownloadBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs hover:bg-emerald-400 transition">↓ Download Signed Copy (.HTML)</button>
+            <button id="sowResetConfirmBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-xs hover:border-rose-400/60 hover:text-rose-200 transition">Re-sign / Clear</button>
+            <span id="sowResetInline" class="hidden flex items-center gap-2 text-[11px] text-rose-200">Clear this signature?
+              <button id="sowResetYesBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/80 text-white font-semibold">Confirm</button>
+              <button id="sowResetNoBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-200">Cancel</button>
+            </span>
+          </div>
+        </div>
+      ` : '';
+
+      const signFormHtml = existing ? '' : `
+        <div class="p-4 rounded-2xl bg-slate-950/80 border border-cyan-400/25 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-cyan-200">Sign This Document Digitally</div>
+            <div class="flex items-center gap-1.5 text-[11px]">
+              <button id="sowModeDrawBtn" type="button" class="px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400 text-cyan-100 font-semibold">Draw Signature</button>
+              <button id="sowModeTypeBtn" type="button" class="px-2.5 py-1 rounded-lg bg-panel2 border border-slate-700 text-slate-300 font-semibold">Type Signature</button>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-2.5 text-xs">
+            <input id="sowSignerName" type="text" placeholder="Full Name *" class="bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400"/>
+            <input id="sowSignerRole" type="text" placeholder="Title / Designation (e.g. Director)" class="bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400"/>
+            <input id="sowSignerOrg" type="text" placeholder="Organization / Client Name" class="bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400"/>
+            <input id="sowSignerEmail" type="email" placeholder="Work Email *" class="bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400"/>
+          </div>
+          <div id="sowDrawWrap" class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Draw your signature inside the box (mouse or touch)</span>
+              <button id="sowClearCanvasBtn" type="button" class="text-amber-300 hover:underline">Clear Pad</button>
+            </div>
+            <canvas id="sowSigCanvas" width="600" height="120" class="w-full h-[110px] rounded-xl bg-white border border-slate-600 cursor-crosshair touch-none"></canvas>
+          </div>
+          <div id="sowTypeWrap" class="hidden space-y-1.5">
+            <input id="sowTypedSig" type="text" placeholder="Type full name as your electronic signature" class="w-full bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs focus:outline-none focus:border-cyan-400"/>
+            <div id="sowTypedPreview" class="p-3 rounded-xl bg-slate-900 border border-slate-700 text-2xl italic font-serif text-cyan-100 min-h-[54px] flex items-center justify-center">Your Signature</div>
+          </div>
+          <label class="flex items-start gap-2 text-[11px] text-slate-300 cursor-pointer">
+            <input id="sowConsentChk" type="checkbox" class="mt-0.5 accent-amber-400"/>
+            <span>I confirm I have read this inbuilt prototype document and consent to apply my electronic signature with a client-side SHA-256 verification digest logged locally.</span>
+          </label>
+          <div id="sowFormErr" class="hidden text-[11px] text-rose-300 font-semibold"></div>
+          <button id="sowSignSubmitBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-bold text-xs hover:opacity-95 transition">✍ Sign Digitally &amp; Record SHA-256 Hash</button>
+        </div>
+      `;
+
+      openModal('3. SOW — Legal Contract & Digital Signing Suite', `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-semibold">Prototype Templates • Review with Legal Counsel Before Binding Use</span>
+            <span class="text-slate-400">${SOW_DOCUMENTS.filter(d => sigs[d.id]?.hash).length} / ${SOW_DOCUMENTS.length} Signed</span>
+          </div>
+          <div class="flex flex-wrap gap-2">${tabsHtml}</div>
+          <div class="p-4 rounded-2xl bg-slate-950/90 border border-amber-400/25 space-y-3 max-h-[260px] overflow-y-auto">
+            <div>
+              <div class="text-sm font-bold text-white">${escapeHtml(doc.title)}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(doc.version)} • ${escapeHtml(doc.summary)}</div>
+            </div>
+            <div class="space-y-3 pt-2 border-t border-slate-800">${clausesHtml}</div>
+          </div>
+          ${signedCardHtml}
+          ${signFormHtml}
+        </div>
+      `);
+
+      modalBody.querySelectorAll('[data-sow-tab]').forEach(btn => {
+        btn.addEventListener('click', () => openSowModal(btn.dataset.sowTab));
+      });
+
+      if (existing) {
+        document.getElementById('sowDownloadBtn')?.addEventListener('click', () => {
+          triggerDownload(`${doc.id}-signed.html`, buildSignedDocHtml(doc, existing), 'text/html;charset=utf-8');
+          toast(`Downloaded signed copy of ${doc.shortTitle}!`, 'success');
+        });
+        document.getElementById('sowResetConfirmBtn')?.addEventListener('click', () => {
+          document.getElementById('sowResetInline')?.classList.remove('hidden');
+        });
+        document.getElementById('sowResetNoBtn')?.addEventListener('click', () => {
+          document.getElementById('sowResetInline')?.classList.add('hidden');
+        });
+        document.getElementById('sowResetYesBtn')?.addEventListener('click', () => {
+          const all = loadSowSignatures();
+          delete all[doc.id];
+          saveSowSignatures(all);
+          updateSowBadge();
+          toast(`Signature cleared for ${doc.shortTitle}.`, 'info');
+          openSowModal(doc.id);
+        });
+        return;
+      }
+
+      let sigMode = 'draw';
+      let hasDrawn = false;
+      const drawWrap = document.getElementById('sowDrawWrap');
+      const typeWrap = document.getElementById('sowTypeWrap');
+      const modeDrawBtn = document.getElementById('sowModeDrawBtn');
+      const modeTypeBtn = document.getElementById('sowModeTypeBtn');
+      const canvas = document.getElementById('sowSigCanvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+      if (ctx) {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+      }
+
+      let drawing = false;
+      const getPos = (ev) => {
+        const r = canvas.getBoundingClientRect();
+        const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
+      };
+      const startDraw = (ev) => { if (!ctx) return; ev.preventDefault(); drawing = true; const p = getPos(ev); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      const moveDraw = (ev) => { if (!drawing || !ctx) return; ev.preventDefault(); const p = getPos(ev); ctx.lineTo(p.x, p.y); ctx.stroke(); hasDrawn = true; };
+      const endDraw = () => { drawing = false; };
+      if (canvas) {
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+        canvas.addEventListener('touchstart', startDraw, { passive: false });
+        canvas.addEventListener('touchmove', moveDraw, { passive: false });
+        canvas.addEventListener('touchend', endDraw);
+      }
+
+      document.getElementById('sowClearCanvasBtn')?.addEventListener('click', () => {
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hasDrawn = false;
+      });
+      modeDrawBtn?.addEventListener('click', () => {
+        sigMode = 'draw';
+        drawWrap?.classList.remove('hidden');
+        typeWrap?.classList.add('hidden');
+        modeDrawBtn.className = 'px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400 text-cyan-100 font-semibold';
+        modeTypeBtn.className = 'px-2.5 py-1 rounded-lg bg-panel2 border border-slate-700 text-slate-300 font-semibold';
+      });
+      modeTypeBtn?.addEventListener('click', () => {
+        sigMode = 'type';
+        typeWrap?.classList.remove('hidden');
+        drawWrap?.classList.add('hidden');
+        modeTypeBtn.className = 'px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400 text-cyan-100 font-semibold';
+        modeDrawBtn.className = 'px-2.5 py-1 rounded-lg bg-panel2 border border-slate-700 text-slate-300 font-semibold';
+      });
+      document.getElementById('sowTypedSig')?.addEventListener('input', e => {
+        const prev = document.getElementById('sowTypedPreview');
+        if (prev) prev.textContent = e.target.value.trim() || 'Your Signature';
+      });
+
+      document.getElementById('sowSignSubmitBtn')?.addEventListener('click', async () => {
+        const errBox = document.getElementById('sowFormErr');
+        const showErr = (m) => { if (errBox) { errBox.textContent = m; errBox.classList.remove('hidden'); } };
+        errBox?.classList.add('hidden');
+
+        const signerName = (document.getElementById('sowSignerName')?.value || '').trim();
+        const signerRole = (document.getElementById('sowSignerRole')?.value || '').trim();
+        const signerOrg = (document.getElementById('sowSignerOrg')?.value || '').trim();
+        const signerEmail = (document.getElementById('sowSignerEmail')?.value || '').trim();
+        const consent = Boolean(document.getElementById('sowConsentChk')?.checked);
+        const sigText = (document.getElementById('sowTypedSig')?.value || '').trim();
+
+        if (!signerName) return showErr('Please enter your full name.');
+        if (!signerEmail || !signerEmail.includes('@')) return showErr('Please enter a valid email address.');
+        if (sigMode === 'draw' && !hasDrawn) return showErr('Please draw your signature on the pad or switch to Type Signature.');
+        if (sigMode === 'type' && !sigText) return showErr('Please type your electronic signature.');
+        if (!consent) return showErr('Please check the consent box to apply your digital signature.');
+
+        const sigData = sigMode === 'draw' && canvas ? canvas.toDataURL('image/png') : '';
+        const signedAt = new Date().toISOString();
+        const digestInput = JSON.stringify({ docId: doc.id, title: doc.title, version: doc.version, signerName, signerOrg, signerEmail, signedAt, sigMode, sigLen: sigData.length || sigText.length });
+        const hash = await sha256Hex(digestInput);
+
+        const rec = { docId: doc.id, signerName, signerRole, signerOrg, signerEmail, sigMode, sigData, sigText, signedAt, hash };
+        const all = loadSowSignatures();
+        all[doc.id] = rec;
+        saveSowSignatures(all);
+        updateSowBadge();
+        try {
+          if (window.YantraAPI && typeof window.YantraAPI.addBlock === 'function') {
+            await window.YantraAPI.addBlock(`SOW_SIGNED|${doc.id}|${signerName}|${hash.slice(0, 16)}`);
+          }
+        } catch {}
+        toast(`Signed ${doc.shortTitle} — SHA-256 verified!`, 'success');
+        openSowModal(doc.id);
+      });
+    }
+
+    document.getElementById('openSowModalBtn')?.addEventListener('click', () => openSowModal(SOW_DOCUMENTS[0].id));
+    updateSowBadge();
     document.getElementById('calcCqBtn')?.addEventListener('click', () => {
       const words = Number(document.getElementById('cqWords')?.value || 0);
       const rate = Number(document.getElementById('cqRate')?.value || 0);
