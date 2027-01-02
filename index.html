@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CHAVPK Robotics (यन्त्र) — Autonomous Robotics AI, 10T SQL &amp; Scholar Novelty Platform</title>
-  <meta name="description" content="CHAVPK Robotics by Harshul Aggarwal (Pre-Registration Prototype — Not Yet Registered): LangGraph 5-node Robotics AI Agent, Google Scholar &amp; OpenAlex novelty engine, 10 Trillion SQL schema simulator, lossless compression, Leaflet ArcGIS satellite client map, VPK Pay multi-currency &amp; CHC gateway, SEO-ranked 1500-word blogs, quantum-ready security, and blockchain ledger." />
+  <meta name="description" content="CHAVPK Robotics by Harshul Aggarwal (Pre-Registration Prototype — Not Yet Registered): browser-based robotics tools, local SQL simulation and lossless compression, Leaflet client map, optional Firebase accounts and data, and payment/security demonstrations." />
   <meta name="keywords" content="CHAVPK Robotics, Yantra robotics AI, LangGraph autonomous robotics, 10 trillion SQL robotics, Google Scholar novelty engine, ChitraHarsha Cryptocurrency CHC, VPK Pay UPI, FANUC ROS2 AI, Harshul Aggarwal, Made in India robotics, SEO robotics blogs" />
   <meta name="author" content="Harshul Aggarwal — CHAVPK Robotics (Pre-Registration Prototype)" />
   <meta name="robots" content="index, follow" />
@@ -55,6 +55,10 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="./firebase-config.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -359,7 +363,7 @@
         <button type="button" data-route="solver" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-cyan-200 hover:border-cyan-400/50 transition">Problem Solver</button>
         <button type="button" data-route="social" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-purple-400/35 text-purple-200 hover:border-purple-400/70 transition font-semibold">Social</button>
         <button type="button" data-route="gallery" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-emerald-400/35 text-emerald-200 hover:border-emerald-400/70 transition font-semibold">Gallery</button>
-        <button type="button" data-route="vault" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-emerald-200 hover:border-emerald-400/50 transition">Cloud Vault</button>
+        <button type="button" data-route="vault" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-emerald-200 hover:border-emerald-400/50 transition">Local Vault</button>
         <button type="button" id="topLedgerBtn" class="px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-amber-200 hover:border-amber-400/50 transition">Ledger</button>
         <button type="button" data-route="about" class="nav-route top-nav-pill px-3 py-1 rounded-full bg-panel2 border border-slate-700/80 text-slate-200 hover:border-cyan-400/50 transition">About Founder</button>
       </div>
@@ -443,7 +447,7 @@
           <span class="text-emerald-300 font-mono">ML-KEM-1024</span>
         </div>
         <div class="flex items-center justify-between text-slate-300">
-          <span>Cloud Vault Items</span>
+          <span>Vault Items</span>
           <span id="drawerVaultCount" class="text-cyan-300 font-semibold">0</span>
         </div>
         <button id="openLedgerModalBtn" type="button" class="w-full py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-200 font-medium transition">
@@ -488,7 +492,7 @@
             CHAVPK <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-emerald-300 to-amber-300">Robotics</span> <span class="text-2xl sm:text-3xl text-slate-300 font-semibold">(यन्त्र)</span>
           </h1>
           <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
-            Global-ready autonomous robotics intelligence platform uniting a 5-node LangGraph AI agent, Google Scholar novelty evaluation for innovators, 10 Trillion SQL analytics, lossless data compression, real-world ArcGIS satellite client mapping, and multi-currency + CHC crypto payments — all inside one lightning-fast browser file.
+            Browser-based robotics engineering prototype with local simulations, external research and map lookups, lossless compression, and optional Firebase-backed accounts, client pins, and ledger records. Payment and enterprise workflows are demonstrations, not live services.
           </p>
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -538,7 +542,7 @@
             <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/65 to-transparent p-4 flex items-center justify-between text-xs">
               <div>
                 <div class="font-bold text-white">Lossless Compression + PQC AES-256-GCM</div>
-                <div class="text-cyan-300">Ultra-Light Single-File Architecture • IndexedDB</div>
+                <div class="text-cyan-300">Browser-First Architecture • Optional Firebase</div>
               </div>
               <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 font-semibold">Live</span>
             </div>
@@ -592,7 +596,7 @@
               <span class="text-amber-300 text-sm">💱</span>
             </div>
             <h3 class="text-base font-bold text-white">VPK Pay, FX &amp; Crypto Gateway</h3>
-            <p class="text-xs text-slate-300 leading-relaxed">Accepts INR (UPI), highest-paying currencies (KWD, BHD, OMR, CHF, GBP, USD, EUR), and crypto (CHC, BTC, ETH, SOL).</p>
+            <p class="text-xs text-slate-300 leading-relaxed">Payment-flow demonstration only. It does not process UPI, card, bank, or cryptocurrency transactions.</p>
           </button>
 
           <button type="button" data-route="satellite" class="nav-route text-left glass rounded-2xl p-5 space-y-2.5 hover:border-emerald-400/50 transition">
@@ -2172,12 +2176,12 @@
       <div class="glass glow-border rounded-3xl p-6 sm:p-8 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-bold text-white">Encrypted Cloud Storage Vault &amp; Database</h2>
-            <p class="text-xs sm:text-sm text-slate-400">Persistent IndexedDB storage with simulated Cloud Sync, lossless metadata tracking &amp; SHA-256 checksums.</p>
+            <h2 class="text-2xl font-bold text-white">Local Storage Vault &amp; Database</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Local IndexedDB vault with lossless metadata tracking &amp; SHA-256 checksums. File contents are not uploaded to Firebase.</p>
           </div>
           <div class="flex items-center gap-2 text-xs">
             <span id="vaultCountBadge" class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 font-semibold">0 Files Stored</span>
-            <button id="syncCloudBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-semibold">Simulate Cloud Sync</button>
+            <span class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-300 font-semibold">Local-only storage</span>
           </div>
         </div>
 
@@ -2185,8 +2189,8 @@
           <div class="md:col-span-5 p-5 rounded-2xl bg-panel2/80 border border-cyan-400/25 space-y-4">
             <label class="block border-2 border-dashed border-cyan-400/35 rounded-2xl p-6 text-center cursor-pointer hover:bg-cyan-500/5 transition">
               <div class="text-2xl mb-2">☁️</div>
-              <div class="text-sm font-bold text-white">Upload File to Encrypted Vault</div>
-              <div class="text-xs text-slate-400 mt-1">Audio, Video, Image, PDF, CSV, JSON, Firmware</div>
+              <div class="text-sm font-bold text-white">Index File Metadata Locally</div>
+              <div class="text-xs text-slate-400 mt-1">Stores file name, size, and content SHA-256 only; the file itself is not retained.</div>
               <input id="fileUploadInput" type="file" multiple class="hidden" />
             </label>
           </div>
@@ -2199,10 +2203,13 @@
         <div class="p-5 rounded-2xl bg-slate-950/85 border border-emerald-400/30 space-y-4 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold text-emerald-300">Live IndexedDB Database Console (`CHAVPK_Robotics_CloudDB` v2)</h3>
-              <p class="text-[11px] text-slate-400">Real browser-native persistent database with 8 object stores, automatic LocalStorage migration, JSON backup export/import, and offline durability.</p>
+              <h3 class="text-sm font-bold text-emerald-300">Browser Database Console (`CHAVPK_Robotics_CloudDB` v2)</h3>
+              <p class="text-[11px] text-slate-400">IndexedDB stores local workspace data. Firebase Auth and Firestore (when configured) back accounts, client pins, and per-user ledger entries.</p>
             </div>
-            <span id="dbEngineBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 font-semibold text-[10px]">Checking DB...</span>
+            <div class="flex flex-wrap gap-2">
+              <span id="dbEngineBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 font-semibold text-[10px]">Checking DB...</span>
+              <span id="firebaseStatusBadge" role="status" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 font-semibold text-[10px]">Firebase status pending</span>
+            </div>
           </div>
           <div id="dbStoreStatsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
           <div class="flex flex-wrap items-center gap-2">
@@ -2390,9 +2397,9 @@
         <h2 class="text-3xl font-extrabold text-white mb-6">Privacy Policy</h2>
         <p><em>Effective Date: December 2026 • Status: Pre-Registration Prototype (Not Yet Registered)</em></p>
         <h3>1. Local-First Storage &amp; Zero Ad Tracking</h3>
-        <p>All vault items, demo profiles, blockchain blocks, and map pins stay inside your browser’s IndexedDB and localStorage. No private data is transmitted to third-party advertising networks.</p>
+        <p>CAD, gallery, social, and vault data remain in this browser's IndexedDB/localStorage. When configured, Firebase Authentication stores account credentials and Firestore stores authenticated client pins and per-user ledger entries. Demo profiles and local-only records are not uploaded automatically. The app does not use third-party ad tracking.</p>
         <h3>2. Security &amp; Encryption</h3>
-        <p>Passwords are hashed with salted SHA-256 via WebCrypto API, and the Security Lab provides real AES-256-GCM encryption demonstrations.</p>
+        <p>Firebase Authentication manages passwords when Firebase is configured; this app does not store account passwords in browser storage. Local demo profiles are not real accounts. The Security Lab's AES-256-GCM feature is a client-side demonstration, not a vault encryption-at-rest guarantee.</p>
         <h3>3. Sensor Permissions</h3>
         <p>Microphone, camera, and GPS access are requested strictly on explicit button clicks inside AI Studio.</p>
         <h3>4. Regulatory Alignment</h3>
@@ -2409,8 +2416,8 @@
         <p>© 2026 Harshul Aggarwal — CHAVPK Robotics. Original source code, UI/UX layout, prose, and architectural diagrams are copyright-protected creative works of their author. Names such as <em>CHAVPK Robotics™</em>, <em>Yantra (यन्त्र)™</em>, <em>VPK Pay™</em>, and <em>CHC™</em> are asserted as prospective brand identifiers pending formal trademark filing and corporate registration.</p>
         <h3>2. Patent-Readiness Notice</h3>
         <p>Novel technical combinations—such as offline 5-node LangGraph robotics orchestration paired with lossless compression integrity checks and Scholar-assisted novelty gating—are documented as patent-ready concepts for future formal filing (not yet granted patents).</p>
-        <h3>3. Simulated Demo Services</h3>
-        <p>Currency rates, CHC values, 10T SQL execution results, dark web threat scans, payroll breakdowns, and payment confirmations operate strictly as demonstrations inside this prototype.</p>
+        <h3>3. Firebase Data &amp; Local Demo Services</h3>
+        <p>Firebase is optional and requires a separately configured project. When enabled, authenticated users can access shared Firestore client pins and their own ledger/profile records. Firestore rules enforce authentication and per-user ledger access. The file vault and other workspace records remain local and are not synchronized. Currency rates, CHC values, 10T SQL execution results, dark web threat scans, payroll breakdowns, and payment confirmations are demonstrations.</p>
         <h3>4. External APIs &amp; Map Attribution</h3>
         <p>Satellite tiles load via Leaflet from public ArcGIS MapServer endpoints subject to Esri attribution. Academic lookups optionally query the open-source OpenAlex API.</p>
       </div>
@@ -2503,13 +2510,15 @@
     }
 
     async function sha256Hex(text) {
-      if (window.crypto && window.crypto.subtle) {
-        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-      }
-      let h = 0x811c9dc5;
-      for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
-      return ('00000000' + (h >>> 0).toString(16)).slice(-8).repeat(8);
+      if (!(window.crypto && window.crypto.subtle)) throw new Error('SHA-256 requires WebCrypto in a secure browser context.');
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function sha256File(file) {
+      if (!(window.crypto && window.crypto.subtle)) throw new Error('File checksums require WebCrypto in a secure browser context.');
+      const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
     async function aesGcmEncrypt(text) {
@@ -2561,13 +2570,70 @@
       { name: 'Extra / Flex Staff', count: 3, monthly: '₹2 Lakh' }
     ];
 
-    // Simulated Backend & IndexedDB
+    const firebaseConfig = window.CHAVPK_FIREBASE_CONFIG || {};
+    const firebaseConfigComplete = ['apiKey', 'authDomain', 'projectId', 'appId']
+      .every(key => typeof firebaseConfig[key] === 'string' && firebaseConfig[key].trim() !== '');
+    let activeFirebaseProfile = null;
+    const FirebaseBackend = {
+      configured: firebaseConfigComplete,
+      app: null,
+      auth: null,
+      db: null,
+      initializationError: '',
+      requireUser() {
+        if (!this.configured) throw new Error('Firebase is not configured. This action is available only in the local demo.');
+        if (!this.auth || !this.db) throw new Error(this.initializationError || 'Firebase could not initialize.');
+        if (!this.auth.currentUser) throw new Error('Sign in with a Firebase account to use cloud data.');
+        return this.auth.currentUser;
+      },
+      userRef(uid) { return this.db.collection('users').doc(uid); },
+      ledgerRef(uid) { return this.userRef(uid).collection('ledger'); },
+      ledgerHeadRef(uid) { return this.userRef(uid).collection('ledger_meta').doc('head'); }
+    };
+    if (firebaseConfigComplete) {
+      try {
+        if (!window.firebase || !firebase.apps) throw new Error('Firebase SDK failed to load.');
+        FirebaseBackend.app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+        FirebaseBackend.auth = FirebaseBackend.app.auth();
+        FirebaseBackend.db = FirebaseBackend.app.firestore();
+      } catch (error) {
+        FirebaseBackend.initializationError = `Firebase initialization failed: ${error.message}`;
+        console.error(FirebaseBackend.initializationError, error);
+      }
+    }
+    window.ChavpkFirebase = FirebaseBackend;
+
+    function updateFirebaseStatus() {
+      const badge = document.getElementById('firebaseStatusBadge');
+      if (!badge) return;
+      if (!FirebaseBackend.configured) {
+        badge.textContent = 'Local demo • Firebase not configured';
+        badge.title = 'Fill firebase-config.js and deploy firestore.rules to enable cloud data.';
+        return;
+      }
+      if (!FirebaseBackend.auth || !FirebaseBackend.db) {
+        badge.textContent = 'Firebase unavailable';
+        badge.title = FirebaseBackend.initializationError;
+        return;
+      }
+      badge.textContent = FirebaseBackend.auth.currentUser ? 'Firebase • Signed in' : 'Firebase • Sign in required';
+      badge.title = 'Firebase Auth and Firestore initialized. Cloud records require a signed-in account.';
+    }
+    window.updateFirebaseStatus = updateFirebaseStatus;
+
+    // Client pins and the per-user ledger use Firestore when configured.
+    // Other workspace stores intentionally remain local in this prototype.
     const YantraAPI = {
       clientsKey: 'chavpk_rob_clients_v8',
       ledgerKey: 'chavpk_rob_ledger_v8',
       userKey: 'chavpk_rob_user_v8',
       vaultKey: 'chavpk_rob_vault_v8',
       async listClients() {
+        if (FirebaseBackend.configured) {
+          FirebaseBackend.requireUser();
+          const snapshot = await FirebaseBackend.db.collection('clients').get();
+          return snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        }
         const defaults = [
           { id: 'hub-jagadhri', name: 'CHAVPK HQ — Jagadhri', city: 'Jagadhri, Haryana, IN', lat: 30.1681, lng: 77.2995, type: 'Core Robotics & AI Lab', status: 'Online' },
           { id: 'hub-gurugram', name: 'NCR Automation Hub', city: 'Gurugram, IN', lat: 28.4595, lng: 77.0266, type: 'FANUC Integration', status: 'Active' },
@@ -2583,8 +2649,31 @@
         safeStorage.set(this.clientsKey, defaults);
         return defaults;
       },
-      async saveClients(l) { safeStorage.set(this.clientsKey, l); },
+      async addClient(client) {
+        if (FirebaseBackend.configured) {
+          const user = FirebaseBackend.requireUser();
+          const { id, ...data } = client;
+          await FirebaseBackend.db.collection('clients').doc(id).set({
+            ...data,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            createdBy: user.uid
+          });
+          return;
+        }
+        const clients = await this.listClients();
+        clients.push(client);
+        safeStorage.set(this.clientsKey, clients);
+      },
       async getLedger() {
+        if (FirebaseBackend.configured && FirebaseBackend.auth?.currentUser && FirebaseBackend.db) {
+          const user = FirebaseBackend.auth.currentUser;
+          const snapshot = await FirebaseBackend.ledgerRef(user.uid).orderBy('index', 'asc').get();
+          if (snapshot.empty) {
+            const hash = await sha256Hex('GENESIS|CHAVPK-ROBOTICS|PRE-REG|FIREBASE');
+            return [{ index: 0, timestamp: new Date(0).toISOString(), data: 'Genesis Block — CHAVPK Robotics', prevHash: '0'.repeat(64), hash }];
+          }
+          return snapshot.docs.map(doc => doc.data());
+        }
         const ex = safeStorage.get(this.ledgerKey, null);
         if (ex && ex.length) return ex;
         const gHash = await sha256Hex('GENESIS|CHAVPK-ROBOTICS|PRE-REG|V8');
@@ -2593,6 +2682,37 @@
         return g;
       },
       async addBlock(data) {
+        if (FirebaseBackend.configured && FirebaseBackend.auth?.currentUser && FirebaseBackend.db) {
+          const user = FirebaseBackend.auth.currentUser;
+          const ledgerRef = FirebaseBackend.ledgerRef(user.uid);
+          const headRef = FirebaseBackend.ledgerHeadRef(user.uid);
+          return FirebaseBackend.db.runTransaction(async transaction => {
+            const headSnapshot = await transaction.get(headRef);
+            let previous;
+            let index;
+            if (headSnapshot.exists) {
+              previous = headSnapshot.data();
+              index = previous.index + 1;
+            } else {
+              const genesisHash = await sha256Hex('GENESIS|CHAVPK-ROBOTICS|PRE-REG|FIREBASE');
+              previous = {
+                index: 0,
+                timestamp: new Date(0).toISOString(),
+                data: 'Genesis Block — CHAVPK Robotics',
+                prevHash: '0'.repeat(64),
+                hash: genesisHash
+              };
+              transaction.set(ledgerRef.doc('000000000000'), previous);
+              index = 1;
+            }
+            const timestamp = new Date().toISOString();
+            const hash = await sha256Hex(`${index}|${timestamp}|${data}|${previous.hash}`);
+            const block = { index, timestamp, data, prevHash: previous.hash, hash };
+            transaction.set(ledgerRef.doc(String(index).padStart(12, '0')), block);
+            transaction.set(headRef, { index, hash, timestamp });
+            return block;
+          });
+        }
         const c = await this.getLedger();
         const prev = c[c.length - 1];
         const index = prev.index + 1, timestamp = new Date().toISOString();
@@ -2755,7 +2875,7 @@
       home: 'Home', robotics: 'Robotics Hub', social: 'Social Media Hub', gallery: 'Creations Gallery', studio: 'AI Studio & Live Voice', scholar: 'Scholar & Novelty Lab', sql: '10T SQL & Compression',
       satellite: 'Satellite Globe', currency: 'Currency & VPK Pay', solver: 'Real-World Problem Solver',
       billing: 'Freemium Model & Billing', blogs: 'Blogs', security: 'Quantum Security & Monitor',
-      vault: 'Cloud Vault', about: 'About & Founder', faqs: 'FAQs', privacy: 'Privacy Policy',
+      vault: 'Local Vault', about: 'About & Founder', faqs: 'FAQs', privacy: 'Privacy Policy',
       terms: 'Terms, Trademarks & IP', contact: 'Contact Us'
     };
 
@@ -2852,22 +2972,37 @@
 
     document.getElementById('uiLangSelect').addEventListener('change', e => toast(`Language set to ${e.target.options[e.target.selectedIndex].text}.`));
 
-    // -------------------- Registration (Full PDF Fields + OTP Demo + QR Virtual ID) --------------------
+    // -------------------- Firebase Account Registration & Virtual ID --------------------
+    function getActiveProfile() {
+      return FirebaseBackend.configured
+        ? activeFirebaseProfile
+        : safeStorage.get(YantraAPI.userKey, null);
+    }
+
     function refreshAuthButton() {
-      const u = safeStorage.get(YantraAPI.userKey, null);
+      const u = getActiveProfile();
       const btn = document.getElementById('openRegModalBtn');
-      if (btn) btn.textContent = u ? `ID: ${u.name.split(' ')[0]}` : 'Login / ID';
+      if (btn) btn.textContent = u ? `ID: ${(u.name || u.email || 'Member').split(' ')[0]}` : 'Login / ID';
       const authorInp = document.getElementById('socialAuthorInput');
-      if (authorInp && u && !authorInp.value) authorInp.value = u.name;
+      if (authorInp && u && !authorInp.value) authorInp.value = u.name || u.email;
     }
 
     function openAuthModal(defaultTab = 'login') {
-      const u = safeStorage.get(YantraAPI.userKey, null);
+      const u = getActiveProfile();
       const startTab = u ? 'idcard' : defaultTab;
       const deptOpts = PDF_DEPARTMENTS.map(d => `<option>${escapeHtml(d.name)}</option>`).join('');
+      const firebaseMode = Boolean(FirebaseBackend.configured && FirebaseBackend.auth && FirebaseBackend.db);
+      const authNotice = firebaseMode
+        ? 'Firebase Authentication is enabled. Use your email and password; account data is stored in Firebase.'
+        : FirebaseBackend.configured
+          ? 'Firebase configuration is present, but its SDK failed to initialize. Check network access and browser console.'
+          : 'Local demo mode: use a demo profile. Account registration and password sign-in require Firebase setup.';
 
       openModal('CHAVPK Account — Login, Sign Up & Virtual ID', `
         <div class="space-y-4 text-xs">
+          <div class="p-3 rounded-xl ${firebaseMode ? 'bg-emerald-500/10 border border-emerald-400/30 text-emerald-200' : 'bg-amber-500/10 border border-amber-400/30 text-amber-200'}">
+            ${escapeHtml(authNotice)}
+          </div>
           <div class="flex gap-1.5 p-1 rounded-xl bg-slate-950 border border-slate-800">
             <button type="button" data-auth-tab="login" class="auth-tab-btn flex-1 py-1.5 rounded-lg border border-transparent font-semibold text-slate-300">Sign In</button>
             <button type="button" data-auth-tab="signup" class="auth-tab-btn flex-1 py-1.5 rounded-lg border border-transparent font-semibold text-slate-300">Sign Up</button>
@@ -2876,26 +3011,26 @@
 
           <div id="auth-pane-login" class="auth-pane space-y-3">
             <form id="fullLoginForm" class="space-y-2.5">
-              <input id="loginIdInput" required placeholder="Email, Mobile, or Virtual ID Hash" class="w-full bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+              <input id="loginIdInput" required type="email" placeholder="Email address" class="w-full bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
               <input id="loginPassInput" required type="password" placeholder="Password or Passkey" class="w-full bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
               <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold">Sign In to Workspace</button>
             </form>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div id="demoLoginButtons" class="flex flex-wrap items-center justify-between gap-2 pt-1 ${FirebaseBackend.configured ? 'hidden' : ''}">
               <button id="demoFounderLoginBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">Demo: Founder</button>
               <button id="demoEngLoginBtn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">Demo: Engineer</button>
-              <button id="forgotPassBtn" type="button" class="text-[11px] text-slate-400 hover:text-cyan-300 underline">Forgot Passkey?</button>
             </div>
+            <button id="forgotPassBtn" type="button" class="text-[11px] text-slate-400 hover:text-cyan-300 underline">Forgot Password?</button>
             <div id="forgotPassBox" class="hidden p-3 rounded-xl bg-slate-950 border border-cyan-400/25 space-y-2">
-              <div class="text-[11px] text-cyan-200">Local Demo Recovery: Enter your registered email to issue a reset OTP.</div>
+              <div class="text-[11px] text-cyan-200">Enter your email to receive a Firebase password-reset link.</div>
               <div class="flex gap-2">
                 <input id="forgotEmailInp" placeholder="Registered email" class="flex-1 bg-panel2 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
-                <button id="sendResetOtpBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Send Reset</button>
+                <button id="sendResetOtpBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Send Reset Link</button>
               </div>
             </div>
           </div>
 
           <div id="auth-pane-signup" class="auth-pane hidden space-y-3">
-            <p class="text-[11px] text-amber-300">Demo local registration only — do not enter real Aadhaar, PAN, or bank numbers.</p>
+            <p class="text-[11px] text-amber-300">${firebaseMode ? 'Firebase creates and manages your password. A verification email will be sent.' : 'Registration is disabled in local demo mode. Configure Firebase to create a real account.'}</p>
             <form id="pdfRegForm" class="space-y-2.5">
               <div class="grid sm:grid-cols-2 gap-2">
                 <input id="regName" required placeholder="Full Name" class="bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
@@ -2904,11 +3039,7 @@
                 <input id="regCity" placeholder="City / State / PIN" class="bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white" />
               </div>
               <select id="regDept" class="w-full bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white">${deptOpts}</select>
-              <div class="flex gap-2">
-                <input id="regOtp" placeholder="6-digit OTP (click Send)" class="flex-1 bg-panel2 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono" />
-                <button id="sendOtpBtn" type="button" class="px-3 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">Send 5s OTP</button>
-              </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold">Create Virtual ID &amp; Save</button>
+              <button type="submit" ${firebaseMode ? '' : 'disabled'} class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold disabled:opacity-40 disabled:cursor-not-allowed">Create Firebase Account</button>
             </form>
           </div>
 
@@ -2947,18 +3078,27 @@
       document.getElementById('forgotPassBtn')?.addEventListener('click', () => {
         document.getElementById('forgotPassBox')?.classList.toggle('hidden');
       });
-      document.getElementById('sendResetOtpBtn')?.addEventListener('click', () => {
-        const otp = String(Math.floor(100000 + Math.random() * 900000));
-        toast(`Demo recovery OTP sent: ${otp}`, 'success');
+      document.getElementById('sendResetOtpBtn')?.addEventListener('click', async () => {
+        const email = document.getElementById('forgotEmailInp').value.trim();
+        if (!FirebaseBackend.configured || !FirebaseBackend.auth) return toast('Password reset requires configured Firebase.', 'error');
+        if (!email) return toast('Enter your account email first.', 'error');
+        try {
+          await FirebaseBackend.auth.sendPasswordResetEmail(email);
+          toast('Password-reset email sent. Check your inbox.', 'success');
+        } catch (error) {
+          toast(`Password reset failed: ${error.message}`, 'error');
+        }
       });
 
       document.getElementById('demoFounderLoginBtn')?.addEventListener('click', async () => {
+        if (FirebaseBackend.configured) return toast('Demo profiles are disabled when Firebase is configured.', 'error');
         const idHash = (await sha256Hex('HARSHUL_FOUNDER_DEMO')).slice(0, 18).toUpperCase();
         safeStorage.set(YantraAPI.userKey, { name: 'Harshul Aggarwal', email: 'founder@chavpk.local', department: 'CEO (Founder Oversight)', role: 'founder', passHash: 'DEMO', idHash });
         await YantraAPI.addBlock('LOGIN_DEMO_FOUNDER: Harshul Aggarwal');
         refreshAuthButton(); closeModal(); toast('Signed in as Founder (Demo).', 'success');
       });
       document.getElementById('demoEngLoginBtn')?.addEventListener('click', async () => {
+        if (FirebaseBackend.configured) return toast('Demo profiles are disabled when Firebase is configured.', 'error');
         const idHash = (await sha256Hex('ROBOTICS_ENG_DEMO')).slice(0, 18).toUpperCase();
         safeStorage.set(YantraAPI.userKey, { name: 'Aarav Sharma', email: 'aarav.robotics@chavpk.local', department: 'R&D (Research & Dev)', role: 'engineer', passHash: 'DEMO', idHash });
         await YantraAPI.addBlock('LOGIN_DEMO_ENGINEER: Aarav Sharma');
@@ -2969,41 +3109,66 @@
         e.preventDefault();
         const idVal = document.getElementById('loginIdInput').value.trim();
         const passVal = document.getElementById('loginPassInput').value;
-        const stored = safeStorage.get(YantraAPI.userKey, null);
-        if (stored && (stored.email === idVal || stored.idHash === idVal)) {
-          const check = await sha256Hex('CHAVPK_ROB_SALT:' + passVal);
-          if (stored.passHash === 'DEMO' || stored.passHash === check) {
-            refreshAuthButton(); closeModal(); toast(`Welcome back, ${stored.name}!`, 'success'); return;
-          }
+        if (!FirebaseBackend.configured || !FirebaseBackend.auth) {
+          return toast('Password sign-in requires Firebase. Use a demo profile or configure Firebase.', 'error');
         }
-        const idHash = (await sha256Hex(idVal + Date.now())).slice(0, 18).toUpperCase();
-        const displayName = idVal.includes('@') ? idVal.split('@')[0] : idVal;
-        safeStorage.set(YantraAPI.userKey, { name: displayName, email: idVal, department: 'R&D (Research & Dev)', role: 'member', passHash: await sha256Hex('CHAVPK_ROB_SALT:' + passVal), idHash });
-        await YantraAPI.addBlock(`LOGIN_SESSION: ${displayName}`);
-        refreshAuthButton(); closeModal(); toast(`Signed in as ${displayName} (Demo).`, 'success');
+        try {
+          await FirebaseBackend.auth.signInWithEmailAndPassword(idVal, passVal);
+          closeModal();
+          toast('Signed in with Firebase.', 'success');
+        } catch (error) {
+          toast(`Sign-in failed: ${error.message}`, 'error');
+        }
       });
 
-      let issuedOtp = '';
-      document.getElementById('sendOtpBtn')?.addEventListener('click', () => {
-        issuedOtp = String(Math.floor(100000 + Math.random() * 900000));
-        document.getElementById('regOtp').value = issuedOtp;
-        toast(`Demo OTP generated within 5s: ${issuedOtp}`, 'success');
-      });
       document.getElementById('pdfRegForm')?.addEventListener('submit', async e => {
         e.preventDefault();
+        if (!FirebaseBackend.configured || !FirebaseBackend.auth || !FirebaseBackend.db) {
+          return toast('Account registration requires configured Firebase.', 'error');
+        }
         const name = document.getElementById('regName').value.trim();
         const email = document.getElementById('regEmail').value.trim();
         const department = document.getElementById('regDept').value;
-        const passHash = await sha256Hex('CHAVPK_ROB_SALT:' + document.getElementById('regPass').value);
-        const idHash = (await sha256Hex(email + Date.now())).slice(0, 18).toUpperCase();
-        safeStorage.set(YantraAPI.userKey, { name, email, department, passHash, idHash });
-        await YantraAPI.addBlock(`REG_VIRTUAL_ID: ${name} (${department})`);
-        refreshAuthButton(); closeModal(); toast(`Virtual ID created for ${name}!`, 'success');
+        const password = document.getElementById('regPass').value;
+        try {
+          const credential = await FirebaseBackend.auth.createUserWithEmailAndPassword(email, password);
+          const profile = {
+            name,
+            email,
+            department,
+            role: 'member',
+            idHash: credential.user.uid.slice(0, 18).toUpperCase(),
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          await FirebaseBackend.userRef(credential.user.uid).set(profile);
+          activeFirebaseProfile = profile;
+          refreshAuthButton();
+          closeModal();
+          try {
+            await credential.user.sendEmailVerification();
+            toast('Firebase account created. Check your inbox to verify your email.', 'success');
+          } catch (verificationError) {
+            toast(`Account created, but verification email failed: ${verificationError.message}`, 'error');
+          }
+        } catch (error) {
+          toast(`Account creation failed: ${error.message}`, 'error');
+        }
       });
 
-      document.getElementById('logoutBtn')?.addEventListener('click', () => {
-        safeStorage.set(YantraAPI.userKey, null);
-        refreshAuthButton(); closeModal(); toast('Signed out.');
+      document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+        try {
+          if (FirebaseBackend.configured && FirebaseBackend.auth) {
+            await FirebaseBackend.auth.signOut();
+          } else {
+            safeStorage.set(YantraAPI.userKey, null);
+          }
+          activeFirebaseProfile = null;
+          refreshAuthButton();
+          closeModal();
+          toast('Signed out.');
+        } catch (error) {
+          toast(`Sign-out failed: ${error.message}`, 'error');
+        }
       });
     }
 
@@ -3063,7 +3228,7 @@
         </div>
       `);
       const sb = document.getElementById('socialDraftBtn');
-      if (sb) sb.addEventListener('click', () => { closeModal(); showView('vault'); toast('Upload images, Shorts, or long-form video inside Cloud Vault.'); });
+      if (sb) sb.addEventListener('click', () => { closeModal(); showView('vault'); toast('Index file metadata locally in the vault; file contents are not uploaded.'); });
     });
 
     // -------------------- Blockchain Ledger --------------------
@@ -3502,7 +3667,15 @@
       await renderClientsOnMap('');
     }
     async function renderClientsOnMap(q = '') {
-      const all = await YantraAPI.listClients();
+      let all;
+      try {
+        all = await YantraAPI.listClients();
+      } catch (error) {
+        const hubList = document.getElementById('hubList');
+        if (hubList) hubList.innerHTML = `<div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200 text-xs">${escapeHtml(error.message)}</div>`;
+        if (markerGroup) markerGroup.clearLayers();
+        return;
+      }
       const ql = q.trim().toLowerCase();
       const list = all.filter(c => !ql || `${c.name} ${c.city} ${c.type}`.toLowerCase().includes(ql));
       document.getElementById('hubList').innerHTML = list.map(c => `
@@ -3527,12 +3700,26 @@
       e.preventDefault();
       const name = document.getElementById('newClientName').value.trim();
       const lat = parseFloat(document.getElementById('newClientLat').value), lng = parseFloat(document.getElementById('newClientLng').value);
-      if (isNaN(lat) || isNaN(lng)) return;
-      const list = await YantraAPI.listClients();
-      list.push({ id: 'p-' + Date.now(), name, city: `${lat.toFixed(2)}, ${lng.toFixed(2)}`, lat, lng, type: document.getElementById('newClientType').value.trim() || 'Robotics Client', status: 'New Pin' });
-      await YantraAPI.saveClients(list); e.target.reset(); await renderClientsOnMap('');
-      if (mapInstance) mapInstance.flyTo([lat, lng], 8);
-      toast(`Added "${name}" pin.`, 'success');
+      if (!name || !Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180) {
+        return toast('Enter a client name and valid latitude/longitude.', 'error');
+      }
+      try {
+        await YantraAPI.addClient({
+          id: 'p-' + (window.crypto?.randomUUID ? crypto.randomUUID() : Date.now()),
+          name,
+          city: `${lat.toFixed(2)}, ${lng.toFixed(2)}`,
+          lat,
+          lng,
+          type: document.getElementById('newClientType').value.trim() || 'Robotics Client',
+          status: 'New Pin'
+        });
+        e.target.reset();
+        await renderClientsOnMap('');
+        if (mapInstance) mapInstance.flyTo([lat, lng], 8);
+        toast(`Added "${name}" pin.`, 'success');
+      } catch (error) {
+        toast(`Could not save client pin: ${error.message}`, 'error');
+      }
     });
 
     // Real-World Virtual 3D Globe (Continents + Interactive Drag + Client Pins) (Req 3)
@@ -3988,7 +4175,7 @@
         `<div class="text-[10px] text-slate-400 mt-1.5">Recent scans: ${threatLog.slice(0, 3).map(x => `[${x.ts}] ${x.risk}`).join(' • ')}</div>`;
     });
 
-    // -------------------- Cloud Vault --------------------
+    // -------------------- Local File Metadata Vault --------------------
     function renderVaultList() {
       const items = safeStorage.get(YantraAPI.vaultKey, []);
       document.getElementById('vaultCountBadge').textContent = `${items.length} Files Stored`;
@@ -4004,20 +4191,72 @@
     }
     document.getElementById('fileUploadInput').addEventListener('change', async e => {
       const cur = safeStorage.get(YantraAPI.vaultKey, []);
-      for (const f of Array.from(e.target.files || [])) {
-        const hash = await sha256Hex(`${f.name}|${f.size}|${f.lastModified}`);
-        cur.push({ name: f.name, size: f.size, hash });
-        await YantraAPI.addBlock(`VAULT_UPLOAD: ${f.name}`);
+      try {
+        for (const f of Array.from(e.target.files || [])) {
+          const hash = await sha256File(f);
+          cur.push({ name: f.name, size: f.size, hash });
+          await YantraAPI.addBlock(`VAULT_FILE_INDEXED: ${f.name}`);
+        }
+        safeStorage.set(YantraAPI.vaultKey, cur);
+        renderVaultList();
+        if (e.target.files?.length) toast('File metadata and content checksums saved locally; file contents were not retained.', 'success');
+      } catch (error) {
+        toast(`Could not index file: ${error.message}`, 'error');
+      } finally {
+        e.target.value = '';
       }
-      safeStorage.set(YantraAPI.vaultKey, cur); renderVaultList(); toast('Indexed in encrypted local vault!', 'success');
     });
-    document.getElementById('syncCloudBtn').addEventListener('click', () => toast('Simulated Cloud DB sync complete.', 'success'));
     document.getElementById('dbStatusBadgeBtn').addEventListener('click', () => showView('sql'));
-    document.getElementById('contactForm').addEventListener('submit', async e => { e.preventDefault(); await YantraAPI.addBlock(`CONTACT: ${document.getElementById('contactName').value}`); e.target.reset(); toast('Message queued locally!', 'success'); });
+    document.getElementById('contactForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        await YantraAPI.addBlock(`CONTACT: ${document.getElementById('contactName').value}`);
+        e.target.reset();
+        toast(FirebaseBackend.auth?.currentUser ? 'Message checkpoint recorded in your Firebase ledger.' : 'Message checkpoint recorded in this browser only.', 'success');
+      } catch (error) {
+        toast(`Could not record message: ${error.message}`, 'error');
+      }
+    });
 
     // Boot
     (async () => {
-      await openDB(); refreshAuthButton(); renderVaultList();
+      await openDB();
+      if (FirebaseBackend.configured && FirebaseBackend.auth) {
+        FirebaseBackend.auth.onAuthStateChanged(async user => {
+          activeFirebaseProfile = null;
+          if (user) {
+            try {
+              const profileSnapshot = await FirebaseBackend.userRef(user.uid).get();
+              const profile = profileSnapshot.exists ? profileSnapshot.data() : {};
+              activeFirebaseProfile = {
+                name: profile.name || user.displayName || user.email || 'Firebase Member',
+                email: user.email || profile.email || '',
+                department: profile.department || 'R&D (Research & Dev)',
+                role: profile.role || 'member',
+                idHash: profile.idHash || user.uid.slice(0, 18).toUpperCase()
+              };
+            } catch (error) {
+              toast(`Could not load Firebase profile: ${error.message}`, 'error');
+              activeFirebaseProfile = {
+                name: user.displayName || user.email || 'Firebase Member',
+                email: user.email || '',
+                department: 'R&D (Research & Dev)',
+                role: 'member',
+                idHash: user.uid.slice(0, 18).toUpperCase()
+              };
+            }
+          }
+          updateFirebaseStatus();
+          refreshAuthButton();
+          if (document.getElementById('view-satellite')?.classList.contains('hidden') === false) {
+            await renderClientsOnMap(document.getElementById('clientSearchInput')?.value || '');
+          }
+        });
+      } else {
+        updateFirebaseStatus();
+      }
+      refreshAuthButton();
+      renderVaultList();
       try {
         const qp = new URLSearchParams(window.location.search);
         const vp = window.__INITIAL_VIEW__ || qp.get('view');
@@ -6202,7 +6441,8 @@
       if (!window.ChavpkDB) return;
       await window.ChavpkDB.open();
       const badge = document.getElementById('dbEngineBadge');
-      if (badge) badge.textContent = `${window.ChavpkDB.mode} • Live`;
+      if (badge) badge.textContent = `IndexedDB local • ${window.ChavpkDB.mode}`;
+      updateFirebaseStatus();
       const counts = await window.ChavpkDB.counts();
       const grid = document.getElementById('dbStoreStatsGrid');
       if (grid) {
