@@ -1883,7 +1883,7 @@
               <div id="fxResult" class="text-2xl sm:text-3xl font-extrabold text-emerald-300 mt-1">11.90 USD</div>
             </div>
             <button id="openPayGatewayBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-cyan-400 text-slate-950 font-bold text-xs hover:opacity-90 transition">
-              Open The ChitraHarsha VPK Pay &amp; Crypto Gateway (Demo)
+              Open The ChitraHarsha VPK Pay &amp; Crypto Gateway
             </button>
           </div>
 
@@ -1940,7 +1940,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl font-bold text-white">Freemium Model &amp; Billing</h2>
-            <p class="text-xs sm:text-sm text-slate-400">Flexible pricing in INR, highest-paying global currencies, and CHC Crypto. Pre-registration demo — no live charges.</p>
+            <p class="text-xs sm:text-sm text-slate-400">Flexible pricing in INR, global currencies, and CHC/EVM Crypto. Paid checkouts are strictly gated by verified Payment Gateway API Connectors.</p>
           </div>
           <div class="flex items-center gap-2 text-xs">
             <button type="button" id="billMonthlyBtn" class="tab-pill-active px-3 py-1.5 rounded-lg bg-panel2 border border-slate-700">Monthly</button>
@@ -1955,7 +1955,7 @@
               <div class="text-3xl font-extrabold text-white">Free</div>
               <p class="text-xs text-slate-300">Offline 5-node LangGraph agent, IK/PID solver, ArcGIS satellite map, lossless compressor, and local vault.</p>
             </div>
-            <button type="button" data-plan="Starter (Free)" class="select-plan-btn w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Current Default</button>
+            <button type="button" data-plan="Starter (Free)" class="select-plan-btn w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Activate Starter (Free)</button>
           </div>
 
           <div class="p-6 rounded-2xl bg-gradient-to-b from-cyan-500/15 to-panel2 border border-cyan-400/50 flex flex-col justify-between gap-5">
@@ -1965,7 +1965,7 @@
               <div id="proSubPrice" class="text-xs text-slate-300">$12/mo • £9.40/mo • 48 CHC/mo</div>
               <p class="text-xs text-slate-300">Unlocks Google Scholar Novelty Lab, multi-model NLP routing, expanded encrypted cloud storage, and priority 10T SQL templates.</p>
             </div>
-            <button type="button" data-plan="Pro Robotics" class="select-plan-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 text-xs font-bold">Pay via VPK Pay / Crypto (Demo)</button>
+            <button type="button" data-plan="Pro Robotics" class="select-plan-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 text-xs font-bold">Pay via VPK Pay / Gateway</button>
           </div>
 
           <div class="p-6 rounded-2xl bg-panel2/80 border border-amber-400/40 flex flex-col justify-between gap-5">
@@ -1975,43 +1975,120 @@
               <div id="entSubPrice" class="text-xs text-slate-300">$60/mo • 18.4 KWD/mo • 240 CHC/mo</div>
               <p class="text-xs text-slate-300">Fleet telemetry, custom blockchain nodes, dedicated PQC vault keys, and 18-department organization workflows.</p>
             </div>
-            <button type="button" data-plan="Enterprise Fleet" class="select-plan-btn w-full py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold">Pay via VPK Pay / Crypto (Demo)</button>
+            <button type="button" data-plan="Enterprise Fleet" class="select-plan-btn w-full py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold">Pay via VPK Pay / Gateway</button>
           </div>
         </div>
+
         <div class="grid lg:grid-cols-12 gap-5 pt-2">
-          <div class="lg:col-span-6 p-5 rounded-2xl bg-slate-950/80 border border-cyan-400/25 space-y-3 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-cyan-300">Payment Gateway API Connectors</h3>
-              <span class="ent-badge bg-amber-500/15 text-amber-300 border border-amber-400/35">API-Ready Sandbox</span>
+          <div id="gwConnectorsPanel" class="lg:col-span-7 p-5 rounded-2xl bg-slate-950/85 border border-cyan-400/30 space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-cyan-300">Payment Gateway API Connectors</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">Payments are blocked until the selected gateway connector is configured and verified against your live backend API.</p>
+              </div>
+              <span id="gwOverallBadge" class="ent-badge bg-amber-500/15 text-amber-300 border border-amber-400/35">0 / 5 Connectors Verified</span>
             </div>
-            <p class="text-[11px] text-slate-400">Configure client-side gateway identifiers for Razorpay, Stripe, or UPI settlement workflows. Live card/crypto charges require your server-side webhook verification.</p>
-            <div class="grid sm:grid-cols-2 gap-2.5">
-              <label class="space-y-1"><span class="text-slate-400">Billing Display Currency</span>
-                <select id="billingCurrencySelect" class="w-full bg-panel2 border border-slate-700 rounded-lg px-2.5 py-2 text-white"></select>
+
+            <div class="grid sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-panel2/70 border border-slate-800">
+              <label class="space-y-1 sm:col-span-2">
+                <span class="text-slate-300 font-semibold">Backend Verification API URL <span class="text-rose-300">*</span></span>
+                <input id="gwApiBaseUrl" type="url" placeholder="https://api.your-domain.com or http://localhost:8787" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-mono" />
               </label>
-              <label class="space-y-1"><span class="text-slate-400">Merchant UPI VPA</span>
-                <input id="gwUpiVpa" type="text" placeholder="chavpk.robotics@upi" class="w-full bg-panel2 border border-slate-700 rounded-lg px-2.5 py-2 text-white" />
+              <label class="space-y-1">
+                <span class="text-slate-300 font-semibold">Environment Mode</span>
+                <select id="gwEnvMode" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white">
+                  <option value="test">Test / Sandbox API</option>
+                  <option value="live">Live Production API</option>
+                </select>
               </label>
-              <label class="space-y-1"><span class="text-slate-400">Razorpay Key ID (optional)</span>
-                <input id="gwRazorpayKey" type="text" placeholder="rzp_test_..." class="w-full bg-panel2 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-mono" />
+              <label class="space-y-1">
+                <span class="text-slate-400">Billing Display Currency</span>
+                <select id="billingCurrencySelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white"></select>
               </label>
-              <label class="space-y-1"><span class="text-slate-400">Stripe Publishable Key (optional)</span>
-                <input id="gwStripeKey" type="text" placeholder="pk_test_..." class="w-full bg-panel2 border border-slate-700 rounded-lg px-2.5 py-2 text-white font-mono" />
+              <label class="space-y-1 sm:col-span-2">
+                <span class="text-slate-400">Merchant Display Name (Receipts &amp; UPI)</span>
+                <input id="gwMerchantName" type="text" placeholder="ChitraHarsha VPK Robotics Pvt Ltd" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-white" />
               </label>
+              <div class="sm:col-span-3 flex items-center justify-between gap-2 text-[11px] pt-1">
+                <span class="text-slate-400">Backend Health (<code>/api/payments/health</code>):</span>
+                <span id="gwBadgeApi" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Not Verified</span>
+              </div>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button id="saveGwConfigBtn" type="button" class="px-4 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-semibold">Save Gateway Config</button>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-panel2/60 border border-emerald-400/25 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-emerald-300">1. UPI / VPK Pay</span>
+                  <span id="gwBadgeUpi" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-800 text-slate-400 border border-slate-700">Not Configured</span>
+                </div>
+                <input id="gwUpiVpa" type="text" placeholder="merchant@upi" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+                <p class="text-[10px] text-slate-400">Generates real <code>upi://pay</code> deep link + QR and verifies UTR via backend API.</p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-panel2/60 border border-cyan-400/25 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-cyan-300">2. Razorpay Checkout.js</span>
+                  <span id="gwBadgeRazorpay" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-800 text-slate-400 border border-slate-700">Not Configured</span>
+                </div>
+                <input id="gwRazorpayKey" type="text" placeholder="rzp_test_... or rzp_live_..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+                <p class="text-[10px] text-slate-400">Creates order &amp; verifies HMAC-SHA256 signature via backend API.</p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-panel2/60 border border-indigo-400/25 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-indigo-300">3. Stripe Checkout.js</span>
+                  <span id="gwBadgeStripe" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-800 text-slate-400 border border-slate-700">Not Configured</span>
+                </div>
+                <input id="gwStripeKey" type="text" placeholder="pk_test_... or pk_live_..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+                <p class="text-[10px] text-slate-400">Creates Stripe Checkout Session via backend &amp; verifies on redirect.</p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-panel2/60 border border-sky-400/25 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-sky-300">4. PayPal Orders API</span>
+                  <span id="gwBadgePaypal" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-800 text-slate-400 border border-slate-700">Not Configured</span>
+                </div>
+                <input id="gwPaypalClientId" type="text" placeholder="PayPal REST Client ID" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+                <p class="text-[10px] text-slate-400">Creates &amp; captures PayPal order server-side before issuing invoice.</p>
+              </div>
+
+              <div class="sm:col-span-2 p-3 rounded-xl bg-panel2/60 border border-amber-400/25 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-amber-300">5. Crypto / Web3 EVM Wallet (MetaMask / EIP-1193)</span>
+                  <span id="gwBadgeCrypto" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-800 text-slate-400 border border-slate-700">Not Configured</span>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-2">
+                  <input id="gwCryptoWallet" type="text" placeholder="0x... Merchant Receiving Address" class="sm:col-span-2 w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono" />
+                  <select id="gwCryptoChain" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
+                    <option value="0x89">Polygon Mainnet (MATIC)</option>
+                    <option value="0x1">Ethereum Mainnet (ETH)</option>
+                    <option value="0x38">BNB Smart Chain (BNB)</option>
+                    <option value="0xaa36a7">Sepolia Testnet (ETH)</option>
+                  </select>
+                </div>
+                <p class="text-[10px] text-slate-400">Executes <code>eth_sendTransaction</code> via connected EVM wallet and verifies transaction hash on backend API.</p>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-400/25 text-[11px] text-amber-200/90">
+              <strong>Security requirement:</strong> Never enter secret keys (Razorpay Key Secret, Stripe Secret Key, PayPal Client Secret, or webhook secrets) here. Keep secrets strictly inside your backend server environment (<code>payment-gateway-server.js</code>).
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="saveGwConfigBtn" type="button" class="px-4 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-semibold">Save Config</button>
+              <button id="verifyAllGwBtn" type="button" class="px-4 py-2 rounded-lg bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-bold hover:opacity-90">Test &amp; Verify All Connectors</button>
+              <button id="resetGwConfigBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-semibold">Reset</button>
               <span id="gwConfigStatus" class="text-[11px] text-emerald-300 self-center"></span>
             </div>
           </div>
 
-          <div class="lg:col-span-6 p-5 rounded-2xl bg-slate-950/80 border border-emerald-400/25 space-y-3 text-xs">
+          <div class="lg:col-span-5 p-5 rounded-2xl bg-slate-950/85 border border-emerald-400/25 space-y-3 text-xs flex flex-col">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-sm font-bold text-emerald-300">Billing Transactions &amp; Invoice Log</h3>
               <button id="exportInvoicesBtn" type="button" class="px-3 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 font-semibold">Export JSON</button>
             </div>
-            <div id="billingTxTable" class="overflow-x-auto max-h-44 overflow-y-auto text-[11px] text-slate-300">
-              <div class="text-slate-400 py-3">No settlements logged yet. Select any plan above to run a gateway checkout &amp; generate an invoice receipt.</div>
+            <div id="billingTxTable" class="overflow-x-auto max-h-96 overflow-y-auto text-[11px] text-slate-300 flex-1">
+              <div class="text-slate-400 py-3">No verified transactions logged yet. Configure &amp; verify at least one Payment Gateway API Connector to complete a checkout.</div>
             </div>
           </div>
         </div>
@@ -3942,9 +4019,252 @@
     document.getElementById('fxSwapBtn').addEventListener('click', () => { const t = fxFrom.value; fxFrom.value = fxTo.value; fxTo.value = t; updateFX(); });
     document.getElementById('fxRefreshBtn').addEventListener('click', fetchLiveFxRates);
 
-    const GW_CONFIG_KEY = 'chavpk_gw_config_v1';
+    const GW_CONFIG_KEY = 'chavpk_gw_config_v2';
+    const GW_LEGACY_KEY = 'chavpk_gw_config_v1';
     const TX_LOG_KEY = 'chavpk_billing_tx_v1';
     let billingCycle = 'monthly';
+
+    const CRYPTO_CHAINS = {
+      '0x89': { name: 'Polygon Mainnet', symbol: 'MATIC', approxInrPerUnit: 35, decimals: 18 },
+      '0x1': { name: 'Ethereum Mainnet', symbol: 'ETH', approxInrPerUnit: 280000, decimals: 18 },
+      '0x38': { name: 'BNB Smart Chain', symbol: 'BNB', approxInrPerUnit: 52000, decimals: 18 },
+      '0xaa36a7': { name: 'Sepolia Testnet', symbol: 'ETH', approxInrPerUnit: 280000, decimals: 18 }
+    };
+
+    const _sdkCache = {};
+    function loadExternalScript(src, id) {
+      if (_sdkCache[id]) return _sdkCache[id];
+      _sdkCache[id] = new Promise((resolve, reject) => {
+        const existing = document.getElementById(id);
+        if (existing && existing.dataset.loaded === '1') return resolve(true);
+        const s = existing || document.createElement('script');
+        s.id = id;
+        s.src = src;
+        s.async = true;
+        s.onload = () => { s.dataset.loaded = '1'; resolve(true); };
+        s.onerror = () => { delete _sdkCache[id]; reject(new Error('Failed to load SDK: ' + src)); };
+        if (!existing) document.head.appendChild(s);
+      });
+      return _sdkCache[id];
+    }
+
+    function getGwConfig() {
+      let cfg = safeStorage.get(GW_CONFIG_KEY, null);
+      if (!cfg) {
+        const legacy = safeStorage.get(GW_LEGACY_KEY, {});
+        cfg = {
+          apiBaseUrl: '',
+          envMode: 'test',
+          merchantName: 'ChitraHarsha VPK Robotics Pvt Ltd',
+          upi: legacy.upi || '',
+          rzp: legacy.rzp || '',
+          stripe: legacy.stripe || '',
+          paypal: '',
+          cryptoWallet: '',
+          cryptoChain: '0x89',
+          verified: {}
+        };
+      }
+      cfg.verified = cfg.verified || {};
+      return cfg;
+    }
+
+    function readGwFormInputs() {
+      const prev = getGwConfig();
+      const apiRaw = (document.getElementById('gwApiBaseUrl')?.value || '').trim().replace(/\/+$/, '');
+      return {
+        apiBaseUrl: apiRaw,
+        envMode: document.getElementById('gwEnvMode')?.value || 'test',
+        merchantName: (document.getElementById('gwMerchantName')?.value || '').trim() || 'ChitraHarsha VPK Robotics Pvt Ltd',
+        upi: (document.getElementById('gwUpiVpa')?.value || '').trim(),
+        rzp: (document.getElementById('gwRazorpayKey')?.value || '').trim(),
+        stripe: (document.getElementById('gwStripeKey')?.value || '').trim(),
+        paypal: (document.getElementById('gwPaypalClientId')?.value || '').trim(),
+        cryptoWallet: (document.getElementById('gwCryptoWallet')?.value || '').trim(),
+        cryptoChain: document.getElementById('gwCryptoChain')?.value || '0x89',
+        verified: prev.verified || {}
+      };
+    }
+
+    function validateGwFormats(cfg) {
+      const isUrl = v => /^https?:\/\/[a-zA-Z0-9.-]+(:\d+)?(\/.*)?$/.test(v);
+      return {
+        api: cfg.apiBaseUrl ? (isUrl(cfg.apiBaseUrl) ? { ok: true, msg: 'Valid URL' } : { ok: false, msg: 'Invalid http(s) URL' }) : { ok: false, msg: 'Backend URL required' },
+        upi: cfg.upi ? (/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/.test(cfg.upi) ? { ok: true, msg: 'Valid VPA' } : { ok: false, msg: 'Invalid UPI VPA' }) : { ok: false, msg: 'Not configured' },
+        razorpay: cfg.rzp ? (/^rzp_(test|live)_[A-Za-z0-9]{8,}$/.test(cfg.rzp) ? { ok: true, msg: 'Valid Key ID' } : { ok: false, msg: 'Must start with rzp_test_ or rzp_live_' }) : { ok: false, msg: 'Not configured' },
+        stripe: cfg.stripe ? (/^pk_(test|live)_[A-Za-z0-9]{16,}$/.test(cfg.stripe) ? { ok: true, msg: 'Valid Publishable Key' } : { ok: false, msg: 'Must start with pk_test_ or pk_live_' }) : { ok: false, msg: 'Not configured' },
+        paypal: cfg.paypal ? (cfg.paypal.length >= 20 && !/\s/.test(cfg.paypal) ? { ok: true, msg: 'Valid Client ID' } : { ok: false, msg: 'Client ID too short/invalid' }) : { ok: false, msg: 'Not configured' },
+        crypto: cfg.cryptoWallet ? (/^0x[a-fA-F0-9]{40}$/.test(cfg.cryptoWallet) ? { ok: true, msg: 'Valid EVM address' } : { ok: false, msg: 'Must be 0x + 40 hex chars' }) : { ok: false, msg: 'Not configured' }
+      };
+    }
+
+    function setBadgeEl(id, status, text) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'px-2 py-0.5 rounded-full text-[10px] border font-semibold ' + (
+        status === 'verified' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40' :
+        status === 'configured' ? 'bg-amber-500/15 text-amber-300 border-amber-400/40' :
+        status === 'error' ? 'bg-rose-500/15 text-rose-300 border-rose-400/40' :
+        'bg-slate-800 text-slate-400 border-slate-700'
+      );
+    }
+
+    function isConnectorVerified(cfg, key) {
+      const v = (cfg.verified || {})[key];
+      const apiV = (cfg.verified || {}).api;
+      return Boolean(v && v.ok && apiV && apiV.ok && cfg.apiBaseUrl);
+    }
+
+    function renderGwConnectorStatus(cfg) {
+      cfg = cfg || getGwConfig();
+      const fmt = validateGwFormats(cfg);
+      const map = [
+        ['api', 'gwBadgeApi'],
+        ['upi', 'gwBadgeUpi'],
+        ['razorpay', 'gwBadgeRazorpay'],
+        ['stripe', 'gwBadgeStripe'],
+        ['paypal', 'gwBadgePaypal'],
+        ['crypto', 'gwBadgeCrypto']
+      ];
+      let verifiedCount = 0;
+      map.forEach(([key, badgeId]) => {
+        const v = (cfg.verified || {})[key];
+        const hasVal = key === 'api' ? !!cfg.apiBaseUrl : key === 'upi' ? !!cfg.upi : key === 'razorpay' ? !!cfg.rzp : key === 'stripe' ? !!cfg.stripe : key === 'paypal' ? !!cfg.paypal : !!cfg.cryptoWallet;
+        if (!hasVal) {
+          setBadgeEl(badgeId, 'none', key === 'api' ? 'Backend URL Required' : 'Not Configured');
+        } else if (!fmt[key].ok) {
+          setBadgeEl(badgeId, 'error', 'Invalid Format');
+        } else if (v && v.ok && (key === 'api' || (cfg.verified.api && cfg.verified.api.ok))) {
+          if (key !== 'api') verifiedCount++;
+          setBadgeEl(badgeId, 'verified', 'Verified ✓');
+        } else if (v && v.ok === false) {
+          setBadgeEl(badgeId, 'error', v.msg || 'Verification Failed');
+        } else {
+          setBadgeEl(badgeId, 'configured', 'Unverified');
+        }
+      });
+      const overall = document.getElementById('gwOverallBadge');
+      if (overall) {
+        overall.textContent = `${verifiedCount} / 5 Connectors Verified`;
+        overall.className = 'ent-badge border ' + (verifiedCount > 0 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35' : 'bg-amber-500/15 text-amber-300 border-amber-400/35');
+      }
+      return verifiedCount;
+    }
+
+    async function fetchGwApi(cfg, path, options = {}, timeoutMs = 12000) {
+      if (!cfg.apiBaseUrl) throw new Error('Backend Verification API URL is not configured.');
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(cfg.apiBaseUrl + path, {
+          ...options,
+          headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+          signal: ctrl.signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || data.message || `API HTTP ${res.status}`);
+        }
+        return data;
+      } catch (err) {
+        if (err && err.name === 'AbortError') throw new Error('Gateway API request timed out.');
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function verifyGatewayConnectors(silent = false) {
+      const cfg = readGwFormInputs();
+      const fmt = validateGwFormats(cfg);
+      const ts = new Date().toISOString();
+      const st = document.getElementById('gwConfigStatus');
+      if (st) { st.textContent = 'Testing Payment Gateway API Connectors...'; st.className = 'text-[11px] text-cyan-300 self-center'; }
+
+      const verified = {
+        api: { ok: false, msg: 'Backend URL required', ts },
+        upi: { ok: false, msg: fmt.upi.msg, ts },
+        razorpay: { ok: false, msg: fmt.razorpay.msg, ts },
+        stripe: { ok: false, msg: fmt.stripe.msg, ts },
+        paypal: { ok: false, msg: fmt.paypal.msg, ts },
+        crypto: { ok: false, msg: fmt.crypto.msg, ts }
+      };
+
+      if (cfg.apiBaseUrl && fmt.api.ok) {
+        try {
+          const health = await fetchGwApi(cfg, '/api/payments/health', { method: 'GET' }, 7000);
+          if (health && health.ok) {
+            verified.api = { ok: true, msg: `Connected (${health.mode || cfg.envMode})`, ts };
+            const srv = health.connectors || {};
+            if (cfg.upi && fmt.upi.ok) {
+              verified.upi = srv.upi ? { ok: true, msg: 'UPI API ready', ts } : { ok: false, msg: 'Enable UPI on backend', ts };
+            }
+            if (cfg.rzp && fmt.razorpay.ok) {
+              verified.razorpay = srv.razorpay ? { ok: true, msg: 'Razorpay API ready', ts } : { ok: false, msg: 'Set RAZORPAY keys on backend', ts };
+            }
+            if (cfg.stripe && fmt.stripe.ok) {
+              verified.stripe = srv.stripe ? { ok: true, msg: 'Stripe API ready', ts } : { ok: false, msg: 'Set STRIPE keys on backend', ts };
+            }
+            if (cfg.paypal && fmt.paypal.ok) {
+              verified.paypal = srv.paypal ? { ok: true, msg: 'PayPal API ready', ts } : { ok: false, msg: 'Set PAYPAL keys on backend', ts };
+            }
+            if (cfg.cryptoWallet && fmt.crypto.ok) {
+              const hasWallet = typeof window.ethereum !== 'undefined';
+              if (!srv.crypto) {
+                verified.crypto = { ok: false, msg: 'Enable crypto verify on backend', ts };
+              } else if (!hasWallet) {
+                verified.crypto = { ok: false, msg: 'Install MetaMask / EVM wallet', ts };
+              } else {
+                verified.crypto = { ok: true, msg: 'Web3 + API ready', ts };
+              }
+            }
+          } else {
+            verified.api = { ok: false, msg: 'Health returned ok=false', ts };
+          }
+        } catch (err) {
+          verified.api = { ok: false, msg: 'Unreachable', ts };
+          if (!silent) toast('Backend API check failed: ' + err.message, 'error');
+        }
+      } else if (!silent) {
+        toast('Enter a valid Backend Verification API URL first.', 'error');
+      }
+
+      cfg.verified = verified;
+      safeStorage.set(GW_CONFIG_KEY, cfg);
+      const count = renderGwConnectorStatus(cfg);
+      if (st) {
+        if (verified.api.ok && count > 0) {
+          st.textContent = `Backend connected — ${count}/5 connector(s) verified & unlocked.`;
+          st.className = 'text-[11px] text-emerald-300 self-center';
+        } else if (verified.api.ok) {
+          st.textContent = 'Backend reachable, but 0 connectors are fully configured on client + server.';
+          st.className = 'text-[11px] text-amber-300 self-center';
+        } else {
+          st.textContent = 'Blocked: backend verification API unreachable or not configured.';
+          st.className = 'text-[11px] text-rose-300 self-center';
+        }
+      }
+      if (!silent && verified.api.ok && count > 0) {
+        toast(`${count} Payment Gateway API connector(s) verified!`, 'success');
+      }
+      return { cfg, count };
+    }
+
+    function jumpToGatewayConfig() {
+      closeModal();
+      if (typeof showView === 'function') showView('billing');
+      setTimeout(() => {
+        const panel = document.getElementById('gwConnectorsPanel');
+        if (panel) {
+          panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          panel.classList.add('ring-2', 'ring-cyan-400');
+          setTimeout(() => panel.classList.remove('ring-2', 'ring-cyan-400'), 2200);
+        }
+        document.getElementById('gwApiBaseUrl')?.focus();
+      }, 150);
+    }
+
     function updateBillingDisplay() {
       const c = billingCurrSel ? billingCurrSel.value : 'INR';
       const m = CURRENCY_META[c] || { sym: c + ' ', name: c };
@@ -3963,19 +4283,39 @@
     function renderBillingTxTable() {
       const box = document.getElementById('billingTxTable'); if (!box) return;
       const txs = safeStorage.get(TX_LOG_KEY, []);
-      if (!txs.length) { box.innerHTML = '<div class="text-slate-400 py-3">No settlements logged yet. Select any plan above to run a gateway checkout &amp; generate an invoice receipt.</div>'; return; }
-      box.innerHTML = `<table class="w-full text-left border-collapse tabular-nums"><thead><tr class="border-b border-slate-700 text-slate-400"><th class="py-1.5 pr-2">Invoice</th><th class="py-1.5 pr-2">Plan</th><th class="py-1.5 pr-2">Method</th><th class="py-1.5 pr-2">Amount</th><th class="py-1.5">Status</th></tr></thead><tbody class="divide-y divide-slate-800/80">${txs.map(t => `<tr><td class="py-1.5 pr-2 font-mono text-cyan-300">${escapeHtml(t.id)}</td><td class="py-1.5 pr-2">${escapeHtml(t.plan)}</td><td class="py-1.5 pr-2">${escapeHtml(t.method)}</td><td class="py-1.5 pr-2">${escapeHtml(t.amount)}</td><td class="py-1.5 text-emerald-300">${escapeHtml(t.status)}</td></tr>`).join('')}</tbody></table>`;
+      if (!txs.length) {
+        box.innerHTML = '<div class="text-slate-400 py-3">No verified transactions logged yet. Configure &amp; verify at least one Payment Gateway API Connector to complete a checkout.</div>';
+        return;
+      }
+      box.innerHTML = `<table class="w-full text-left border-collapse tabular-nums"><thead><tr class="border-b border-slate-700 text-slate-400"><th class="py-1.5 pr-2">Invoice</th><th class="py-1.5 pr-2">Plan</th><th class="py-1.5 pr-2">Gateway</th><th class="py-1.5 pr-2">Amount</th><th class="py-1.5 pr-2">Ref</th><th class="py-1.5">Status</th></tr></thead><tbody class="divide-y divide-slate-800/80">${txs.map(t => `<tr><td class="py-1.5 pr-2 font-mono text-cyan-300">${escapeHtml(t.id)}</td><td class="py-1.5 pr-2">${escapeHtml(t.plan)}</td><td class="py-1.5 pr-2">${escapeHtml(t.method)}</td><td class="py-1.5 pr-2">${escapeHtml(t.amount)}</td><td class="py-1.5 pr-2 font-mono text-[10px] text-slate-400">${escapeHtml((t.ref || '—').toString().slice(0, 14))}</td><td class="py-1.5 text-emerald-300">${escapeHtml(t.status)}</td></tr>`).join('')}</tbody></table>`;
     }
+
     document.getElementById('saveGwConfigBtn')?.addEventListener('click', () => {
-      safeStorage.set(GW_CONFIG_KEY, {
-        upi: document.getElementById('gwUpiVpa')?.value.trim() || '',
-        rzp: document.getElementById('gwRazorpayKey')?.value.trim() || '',
-        stripe: document.getElementById('gwStripeKey')?.value.trim() || ''
-      });
+      const cfg = readGwFormInputs();
+      // Reset verification status on save until re-verified
+      cfg.verified = {};
+      safeStorage.set(GW_CONFIG_KEY, cfg);
+      renderGwConnectorStatus(cfg);
       const st = document.getElementById('gwConfigStatus');
-      if (st) st.textContent = 'Saved locally (API-ready).';
-      toast('Payment gateway configuration saved!', 'success');
+      if (st) { st.textContent = 'Saved locally. Click "Test & Verify All Connectors" to unlock checkout.'; st.className = 'text-[11px] text-amber-300 self-center'; }
+      toast('Gateway config saved. Verify connectors to enable payments.', 'info');
     });
+
+    document.getElementById('verifyAllGwBtn')?.addEventListener('click', () => verifyGatewayConnectors(false));
+
+    document.getElementById('resetGwConfigBtn')?.addEventListener('click', () => {
+      safeStorage.set(GW_CONFIG_KEY, null);
+      ['gwApiBaseUrl', 'gwMerchantName', 'gwUpiVpa', 'gwRazorpayKey', 'gwStripeKey', 'gwPaypalClientId', 'gwCryptoWallet'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+      const env = document.getElementById('gwEnvMode'); if (env) env.value = 'test';
+      const ch = document.getElementById('gwCryptoChain'); if (ch) ch.value = '0x89';
+      renderGwConnectorStatus(getGwConfig());
+      const st = document.getElementById('gwConfigStatus');
+      if (st) { st.textContent = 'Connectors reset. Payments are now locked.'; st.className = 'text-[11px] text-slate-400 self-center'; }
+      toast('Payment gateway connectors cleared.', 'info');
+    });
+
     document.getElementById('exportInvoicesBtn')?.addEventListener('click', () => {
       const txs = safeStorage.get(TX_LOG_KEY, []);
       if (!txs.length) return toast('No invoices to export.', 'error');
@@ -3983,67 +4323,429 @@
       toast('Invoices exported!', 'success');
     });
 
-    async function recordBillingTx(planName, method, currencyCode, inrBase) {
+    async function recordBillingTx(planName, method, currencyCode, inrBase, meta = {}) {
       const m = CURRENCY_META[currencyCode] || { sym: currencyCode + ' ' };
-      const conv = (inrBase * (FX_RATES_INR[currencyCode] || 1)).toFixed(2);
-      const id = 'INV-' + Date.now().toString().slice(-6);
-      const tx = { id, plan: planName, method, currency: currencyCode, amount: `${m.sym}${conv}`, status: 'Verified (Sandbox)', ts: new Date().toISOString() };
-      const txs = safeStorage.get(TX_LOG_KEY, []); txs.unshift(tx); safeStorage.set(TX_LOG_KEY, txs);
-      await YantraAPI.addBlock(`PAYMENT_${method.toUpperCase()}: ${id} | ${planName} | ${tx.amount}`);
+      const conv = currencyCode === 'INR' ? Number(inrBase).toFixed(2) : (inrBase * (FX_RATES_INR[currencyCode] || 1)).toFixed(2);
+      const id = 'INV-' + Date.now().toString().slice(-8);
+      const tx = {
+        id,
+        plan: planName,
+        method,
+        currency: currencyCode,
+        amount: meta.displayAmount || `${m.sym}${conv}`,
+        inrAmount: Number(inrBase),
+        ref: meta.ref || meta.paymentId || meta.orderId || meta.txHash || '',
+        orderId: meta.orderId || '',
+        status: meta.status || 'Verified',
+        ts: new Date().toISOString()
+      };
+      const txs = safeStorage.get(TX_LOG_KEY, []);
+      txs.unshift(tx);
+      safeStorage.set(TX_LOG_KEY, txs);
+      try {
+        await YantraAPI.addBlock(`PAYMENT_${method.toUpperCase()}: ${id} | ${planName} | ${tx.amount} | REF:${tx.ref}`);
+      } catch (_) {}
       renderBillingTxTable();
       return tx;
     }
 
-    function openPaymentGatewayModal(planName = 'Pro Robotics') {
-      const inrBase = planName.includes('Enterprise') ? (billingCycle === 'annual' ? 3999 : 4999) : (planName.includes('Starter') ? 0 : (billingCycle === 'annual' ? 799 : 999));
-      const fiatOpts = ['KWD', 'BHD', 'OMR', 'CHF', 'GBP', 'EUR', 'USD', 'CAD', 'AUD', 'SGD', 'AED', 'JPY']
+    function openPaymentGatewayModal(planName = 'Pro Robotics', customAmountInr = null) {
+      const isCustom = customAmountInr !== null && customAmountInr !== undefined && !isNaN(Number(customAmountInr));
+      const inrBase = isCustom
+        ? Math.max(0, Math.round(Number(customAmountInr)))
+        : (planName.includes('Enterprise') ? (billingCycle === 'annual' ? 3999 : 4999)
+          : (planName.includes('Starter') ? 0 : (billingCycle === 'annual' ? 799 : 999)));
+
+      if (inrBase === 0) {
+        recordBillingTx(planName, 'FREE_TIER', 'INR', 0, { status: 'Active (Free)', ref: 'FREE-PLAN' }).then(tx => {
+          toast(`Starter plan active! Receipt ${tx.id} logged.`, 'success');
+        });
+        return;
+      }
+
+      const cfg = getGwConfig();
+      const ready = {
+        upi: isConnectorVerified(cfg, 'upi'),
+        razorpay: isConnectorVerified(cfg, 'razorpay'),
+        stripe: isConnectorVerified(cfg, 'stripe'),
+        paypal: isConnectorVerified(cfg, 'paypal'),
+        crypto: isConnectorVerified(cfg, 'crypto')
+      };
+      const readyCount = Object.values(ready).filter(Boolean).length;
+      const usdEst = (inrBase * (FX_RATES_INR.USD || 0.010682)).toFixed(2);
+      const chainInfo = CRYPTO_CHAINS[cfg.cryptoChain] || CRYPTO_CHAINS['0x89'];
+      const cryptoEst = (inrBase / chainInfo.approxInrPerUnit).toFixed(5);
+      const fiatOpts = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'CAD', 'AUD', 'JPY', 'CHF']
         .map(c => `<option value="${c}">${escapeHtml(formatCurrLabel(c))}</option>`).join('');
-      const cfg = safeStorage.get(GW_CONFIG_KEY, {});
-      openModal(`The ChitraHarsha VPK Pay &amp; Crypto Gateway — ${escapeHtml(planName)}`, `
-        <p class="text-[11px] text-amber-300">Sandbox &amp; API-Ready Gateway — no real funds are charged in preview mode. Configure Razorpay/Stripe/UPI keys in Billing to connect your backend webhook.</p>
+      const orderRef = 'ORD-' + Date.now().toString().slice(-8);
+      const upiDeepLink = ready.upi
+        ? `upi://pay?pa=${encodeURIComponent(cfg.upi)}&pn=${encodeURIComponent(cfg.merchantName)}&am=${inrBase.toFixed(2)}&cu=INR&tr=${encodeURIComponent(orderRef)}&tn=${encodeURIComponent(planName)}`
+        : '';
+      const upiQrUrl = upiDeepLink
+        ? `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiDeepLink)}`
+        : '';
+
+      const pill = (ok, label) => ok
+        ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 font-semibold">${label}: Verified ✓</span>`
+        : `<span class="px-2 py-0.5 rounded-full text-[10px] bg-rose-500/15 text-rose-300 border border-rose-400/40 font-semibold">${label}: Locked</span>`;
+
+      const gateNotice = readyCount === 0
+        ? `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-200 space-y-2">
+             <div class="font-bold">Payment Blocked — No Verified Payment Gateway API Connectors</div>
+             <div class="text-[11px] text-rose-100/90">Configure your Backend Verification API URL and at least one gateway key (UPI, Razorpay, Stripe, PayPal, or Web3 Crypto), then run <strong>Test &amp; Verify All Connectors</strong>. Payments cannot complete until verification passes.</div>
+             <button id="modalGoConfigBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-500/30 hover:bg-rose-500/40 border border-rose-300/40 text-white font-semibold">Configure &amp; Verify Connectors</button>
+           </div>`
+        : `<div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-emerald-200 text-[11px] flex flex-wrap items-center justify-between gap-2">
+             <span><strong>${readyCount} / 5</strong> Payment Gateway API connector(s) verified (${escapeHtml(cfg.envMode.toUpperCase())}).</span>
+             <button id="modalGoConfigBtn" type="button" class="underline text-cyan-300 hover:text-cyan-200">Manage Connectors</button>
+           </div>`;
+
+      openModal(`VPK Pay &amp; Multi-Gateway Checkout — ${escapeHtml(planName)}`, `
         <div class="space-y-3 text-xs">
-          <div class="p-3 rounded-xl bg-panel2 border border-emerald-400/30 space-y-2">
-            <div class="font-bold text-emerald-300">Option 1: INR — Indian Rupee (India) / UPI VPK Pay</div>
-            <div class="text-[11px] text-slate-400">VPA: <code class="text-emerald-200">${escapeHtml(cfg.upi || 'chavpk.robotics@upi')}</code> • Amount: <strong>₹${inrBase.toLocaleString()}</strong></div>
-            <input id="upiUtrInput" placeholder="Enter UPI Reference / UTR (e.g. 432198765432)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white" />
-            <button id="confirmUpiPayBtn" type="button" class="w-full py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Confirm UPI Settlement (Shankh Chime)</button>
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div><span class="text-slate-400">Amount Due:</span> <strong class="text-white text-sm">₹${inrBase.toLocaleString('en-IN')}</strong> <span class="text-slate-400">(≈ $${usdEst} USD)</span></div>
+            <div class="flex flex-wrap gap-1">${pill(ready.upi,'UPI')}${pill(ready.razorpay,'RZP')}${pill(ready.stripe,'Stripe')}${pill(ready.paypal,'PayPal')}${pill(ready.crypto,'Crypto')}</div>
           </div>
-          <div class="p-3 rounded-xl bg-panel2 border border-cyan-400/30 space-y-2">
-            <div class="font-bold text-cyan-300">Option 2: Global Fiat Currency (Full Country Name &amp; ISO Short Form)</div>
-            <select id="globalFiatSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">${fiatOpts}</select>
-            <button id="confirmFiatPayBtn" type="button" class="w-full py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-semibold">Log Global Fiat Settlement &amp; Invoice</button>
+          ${gateNotice}
+          <div id="gwModalFeedback" class="hidden p-2.5 rounded-lg text-[11px] font-mono"></div>
+
+          <!-- 1. Razorpay Checkout.js -->
+          <div class="p-3 rounded-xl bg-panel2 border ${ready.razorpay ? 'border-cyan-400/40' : 'border-slate-800 opacity-65'} space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-cyan-300">Razorpay Checkout (UPI, Cards, Netbanking, Wallets)</span>
+              <span class="text-[10px] ${ready.razorpay ? 'text-emerald-300' : 'text-rose-300'}">${ready.razorpay ? 'Ready ✓' : 'Connector Required'}</span>
+            </div>
+            <button id="payRazorpayBtn" type="button" ${ready.razorpay ? '' : 'disabled'} class="w-full py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 disabled:opacity-40 disabled:cursor-not-allowed border border-cyan-400/40 text-cyan-100 font-semibold">
+              Pay ₹${inrBase.toLocaleString('en-IN')} via Razorpay API
+            </button>
           </div>
-          <div class="p-3 rounded-xl bg-panel2 border border-amber-400/30 space-y-2">
-            <div class="font-bold text-amber-300">Option 3: Cryptocurrency (CHC / BTC / ETH / SOL / MATIC / BNB)</div>
-            <select id="cryptoNetSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
-              <option value="CHC">CHC — ChitraHarsha Cryptocurrency (Global L2)</option><option value="BTC">BTC — Bitcoin</option><option value="ETH">ETH — Ethereum</option>
-              <option value="SOL">SOL — Solana</option><option value="MATIC">MATIC — Polygon</option><option value="BNB">BNB — BNB Chain</option>
-            </select>
-            <button id="confirmCryptoPayBtn" type="button" class="w-full py-2 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">Confirm Crypto Settlement on Ledger</button>
+
+          <!-- 2. Stripe Checkout -->
+          <div class="p-3 rounded-xl bg-panel2 border ${ready.stripe ? 'border-indigo-400/40' : 'border-slate-800 opacity-65'} space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-indigo-300">Stripe Checkout (Global Cards, Apple/Google Pay)</span>
+              <span class="text-[10px] ${ready.stripe ? 'text-emerald-300' : 'text-rose-300'}">${ready.stripe ? 'Ready ✓' : 'Connector Required'}</span>
+            </div>
+            <div class="flex gap-2">
+              <select id="stripeFiatSelect" ${ready.stripe ? '' : 'disabled'} class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">${fiatOpts}</select>
+              <button id="payStripeBtn" type="button" ${ready.stripe ? '' : 'disabled'} class="px-4 py-1.5 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/35 disabled:opacity-40 disabled:cursor-not-allowed border border-indigo-400/40 text-indigo-100 font-semibold">Pay via Stripe</button>
+            </div>
+          </div>
+
+          <!-- 3. PayPal Orders API -->
+          <div class="p-3 rounded-xl bg-panel2 border ${ready.paypal ? 'border-sky-400/40' : 'border-slate-800 opacity-65'} space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sky-300">PayPal Orders API (International USD)</span>
+              <span class="text-[10px] ${ready.paypal ? 'text-emerald-300' : 'text-rose-300'}">${ready.paypal ? 'Ready ✓' : 'Connector Required'}</span>
+            </div>
+            <button id="payPaypalBtn" type="button" ${ready.paypal ? '' : 'disabled'} class="w-full py-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 disabled:opacity-40 disabled:cursor-not-allowed border border-sky-400/40 text-sky-100 font-semibold">
+              Pay $${usdEst} USD via PayPal API
+            </button>
+          </div>
+
+          <!-- 4. Direct UPI Deep Link + UTR Verification -->
+          <div class="p-3 rounded-xl bg-panel2 border ${ready.upi ? 'border-emerald-400/40' : 'border-slate-800 opacity-65'} space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-emerald-300">Direct UPI / VPK Pay (Deep Link + QR + Backend UTR Verify)</span>
+              <span class="text-[10px] ${ready.upi ? 'text-emerald-300' : 'text-rose-300'}">${ready.upi ? 'Ready ✓' : 'Connector Required'}</span>
+            </div>
+            ${ready.upi ? `
+              <div class="flex flex-wrap items-center gap-3 p-2 rounded-lg bg-slate-950/70 border border-slate-800">
+                <img src="${upiQrUrl}" alt="UPI Payment QR" class="w-24 h-24 rounded-lg bg-white p-1" />
+                <div class="flex-1 space-y-1 text-[11px]">
+                  <div>VPA: <code class="text-emerald-200">${escapeHtml(cfg.upi)}</code></div>
+                  <div>Ref: <code class="text-cyan-200">${escapeHtml(orderRef)}</code></div>
+                  <a href="${upiDeepLink}" class="inline-block mt-1 px-3 py-1 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Open UPI App</a>
+                </div>
+              </div>
+            ` : ''}
+            <div class="flex gap-2">
+              <input id="upiUtrInput" ${ready.upi ? '' : 'disabled'} placeholder="Enter 12-digit UPI UTR / Reference" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono" />
+              <button id="confirmUpiPayBtn" type="button" ${ready.upi ? '' : 'disabled'} class="px-4 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-400/40 text-emerald-100 font-semibold">Verify UTR</button>
+            </div>
+          </div>
+
+          <!-- 5. Web3 Crypto EVM -->
+          <div class="p-3 rounded-xl bg-panel2 border ${ready.crypto ? 'border-amber-400/40' : 'border-slate-800 opacity-65'} space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-amber-300">Web3 Crypto (${escapeHtml(chainInfo.name)} • ≈ ${cryptoEst} ${chainInfo.symbol})</span>
+              <span class="text-[10px] ${ready.crypto ? 'text-emerald-300' : 'text-rose-300'}">${ready.crypto ? 'Ready ✓' : 'Connector Required'}</span>
+            </div>
+            <button id="payCryptoBtn" type="button" ${ready.crypto ? '' : 'disabled'} class="w-full py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 disabled:opacity-40 disabled:cursor-not-allowed border border-amber-400/40 text-amber-100 font-semibold">
+              Connect Wallet &amp; Pay ≈ ${cryptoEst} ${chainInfo.symbol}
+            </button>
           </div>
         </div>
       `);
-      document.getElementById('confirmUpiPayBtn').addEventListener('click', async () => {
-        playShankhChime();
-        const tx = await recordBillingTx(planName, 'UPI_VPK_PAY', 'INR', inrBase);
-        closeModal(); toast(`UPI invoice ${tx.id} verified & logged!`, 'success');
+
+      const showModalMsg = (msg, type = 'info') => {
+        const el = document.getElementById('gwModalFeedback');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'p-2.5 rounded-lg text-[11px] font-mono border ' + (
+          type === 'error' ? 'bg-rose-500/15 text-rose-200 border-rose-400/40' :
+          type === 'success' ? 'bg-emerald-500/15 text-emerald-200 border-emerald-400/40' :
+          'bg-cyan-500/15 text-cyan-200 border-cyan-400/40'
+        );
+      };
+
+      document.getElementById('modalGoConfigBtn')?.addEventListener('click', jumpToGatewayConfig);
+
+      // Razorpay Flow: backend create-order -> Checkout.js -> backend HMAC verify -> record
+      document.getElementById('payRazorpayBtn')?.addEventListener('click', async () => {
+        if (!isConnectorVerified(cfg, 'razorpay')) return showModalMsg('Razorpay connector not verified.', 'error');
+        try {
+          showModalMsg('Creating Razorpay order via backend API...');
+          await loadExternalScript('https://checkout.razorpay.com/v1/checkout.js', 'rzp-checkout-sdk');
+          const order = await fetchGwApi(cfg, '/api/payments/razorpay/create-order', {
+            method: 'POST',
+            body: JSON.stringify({ amountInr: inrBase, currency: 'INR', planName, receipt: orderRef })
+          });
+          if (!order || !order.orderId) throw new Error('Backend did not return orderId.');
+          const rzp = new window.Razorpay({
+            key: cfg.rzp,
+            amount: order.amount || inrBase * 100,
+            currency: order.currency || 'INR',
+            name: cfg.merchantName,
+            description: planName,
+            order_id: order.orderId,
+            handler: async function (response) {
+              try {
+                showModalMsg('Verifying Razorpay HMAC signature on backend...');
+                const v = await fetchGwApi(cfg, '/api/payments/razorpay/verify', {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature,
+                    planName, amountInr: inrBase
+                  })
+                });
+                if (!v || !v.verified) throw new Error('Signature verification failed.');
+                playShankhChime();
+                const tx = await recordBillingTx(planName, 'RAZORPAY', 'INR', inrBase, {
+                  ref: response.razorpay_payment_id,
+                  orderId: response.razorpay_order_id,
+                  status: 'Verified (Razorpay)'
+                });
+                closeModal();
+                toast(`Payment verified! Invoice ${tx.id} issued.`, 'success');
+              } catch (err) {
+                showModalMsg('Verification failed: ' + err.message, 'error');
+              }
+            },
+            theme: { color: '#22d3ee' }
+          });
+          rzp.on('payment.failed', (resp) => showModalMsg('Razorpay failed: ' + (resp.error?.description || 'Declined'), 'error'));
+          rzp.open();
+        } catch (err) {
+          showModalMsg('Razorpay error: ' + err.message, 'error');
+        }
       });
-      document.getElementById('confirmFiatPayBtn').addEventListener('click', async () => {
-        playShankhChime();
-        const cur = document.getElementById('globalFiatSelect').value;
-        const tx = await recordBillingTx(planName, 'GLOBAL_FIAT_' + cur, cur, inrBase);
-        closeModal(); toast(`Fiat invoice ${tx.id} (${tx.amount}) logged!`, 'success');
+
+      // Stripe Flow: backend create-checkout-session -> redirect to Stripe Checkout
+      document.getElementById('payStripeBtn')?.addEventListener('click', async () => {
+        if (!isConnectorVerified(cfg, 'stripe')) return showModalMsg('Stripe connector not verified.', 'error');
+        try {
+          const cur = document.getElementById('stripeFiatSelect')?.value || 'USD';
+          const amt = cur === 'INR' ? inrBase : Number((inrBase * (FX_RATES_INR[cur] || 0.010682)).toFixed(2));
+          showModalMsg('Creating Stripe Checkout Session via backend API...');
+          await loadExternalScript('https://js.stripe.com/v3/', 'stripe-js-sdk');
+          const session = await fetchGwApi(cfg, '/api/payments/stripe/create-checkout-session', {
+            method: 'POST',
+            body: JSON.stringify({
+              planName, amount: amt, currency: cur, amountInr: inrBase,
+              successUrl: window.location.href.split('?')[0] + '?payment=stripe_success&session_id={CHECKOUT_SESSION_ID}&plan=' + encodeURIComponent(planName) + '&inr=' + inrBase,
+              cancelUrl: window.location.href.split('?')[0] + '?payment=cancelled'
+            })
+          });
+          if (session.url) {
+            window.location.href = session.url;
+          } else if (session.sessionId && window.Stripe) {
+            const stripe = window.Stripe(cfg.stripe);
+            const { error } = await stripe.redirectToCheckout({ sessionId: session.sessionId });
+            if (error) throw new Error(error.message);
+          } else {
+            throw new Error('Backend did not return Stripe session url or sessionId.');
+          }
+        } catch (err) {
+          showModalMsg('Stripe error: ' + err.message, 'error');
+        }
       });
-      document.getElementById('confirmCryptoPayBtn').addEventListener('click', async () => {
-        playShankhChime();
-        const net = document.getElementById('cryptoNetSelect').value;
-        const tx = await recordBillingTx(planName, 'CRYPTO_' + net, 'CHC', inrBase);
-        closeModal(); toast(`Crypto invoice ${tx.id} logged on ledger!`, 'success');
+
+      // PayPal Flow: backend create-order -> approval URL or capture
+      document.getElementById('payPaypalBtn')?.addEventListener('click', async () => {
+        if (!isConnectorVerified(cfg, 'paypal')) return showModalMsg('PayPal connector not verified.', 'error');
+        try {
+          showModalMsg('Creating PayPal order via backend API...');
+          const order = await fetchGwApi(cfg, '/api/payments/paypal/create-order', {
+            method: 'POST',
+            body: JSON.stringify({ planName, amountUsd: usdEst, amountInr: inrBase, referenceId: orderRef })
+          });
+          if (!order || !order.orderId) throw new Error('Backend did not return PayPal orderId.');
+          if (order.approveUrl) {
+            window.open(order.approveUrl, '_blank', 'noopener');
+            showModalMsg(`Approve order ${order.orderId} in the opened PayPal tab, then click Capture below.`);
+            const container = document.getElementById('payPaypalBtn')?.parentElement;
+            if (container && !document.getElementById('capturePaypalBtn')) {
+              const capBtn = document.createElement('button');
+              capBtn.id = 'capturePaypalBtn';
+              capBtn.type = 'button';
+              capBtn.className = 'w-full py-2 rounded-lg bg-emerald-500/25 border border-emerald-400/40 text-emerald-100 font-semibold';
+              capBtn.textContent = 'Confirm & Capture PayPal Order';
+              container.appendChild(capBtn);
+              capBtn.addEventListener('click', async () => {
+                try {
+                  showModalMsg('Capturing PayPal order server-side...');
+                  const cap = await fetchGwApi(cfg, '/api/payments/paypal/capture-order', {
+                    method: 'POST',
+                    body: JSON.stringify({ orderId: order.orderId, planName, amountInr: inrBase })
+                  });
+                  if (!cap || !cap.verified) throw new Error(cap?.error || 'Order not completed yet.');
+                  playShankhChime();
+                  const tx = await recordBillingTx(planName, 'PAYPAL', 'USD', inrBase, {
+                    ref: cap.captureId || order.orderId,
+                    orderId: order.orderId,
+                    displayAmount: `$${usdEst}`,
+                    status: 'Verified (PayPal)'
+                  });
+                  closeModal();
+                  toast(`PayPal payment captured! Invoice ${tx.id} issued.`, 'success');
+                } catch (err) {
+                  showModalMsg('PayPal capture failed: ' + err.message, 'error');
+                }
+              });
+            }
+          } else {
+            throw new Error('Backend did not return approveUrl.');
+          }
+        } catch (err) {
+          showModalMsg('PayPal error: ' + err.message, 'error');
+        }
+      });
+
+      // UPI Flow: require UTR + backend verification
+      document.getElementById('confirmUpiPayBtn')?.addEventListener('click', async () => {
+        if (!isConnectorVerified(cfg, 'upi')) return showModalMsg('UPI connector not verified.', 'error');
+        const utr = (document.getElementById('upiUtrInput')?.value || '').trim();
+        if (!/^[A-Za-z0-9]{10,22}$/.test(utr)) {
+          return showModalMsg('Enter a valid 10–22 character UPI UTR / reference number.', 'error');
+        }
+        try {
+          showModalMsg('Verifying UPI UTR with backend API...');
+          const v = await fetchGwApi(cfg, '/api/payments/upi/verify', {
+            method: 'POST',
+            body: JSON.stringify({ utr, orderRef, upiVpa: cfg.upi, amountInr: inrBase, planName })
+          });
+          if (!v || !v.verified) throw new Error(v?.error || 'UPI settlement not verified by backend.');
+          playShankhChime();
+          const tx = await recordBillingTx(planName, 'UPI_VPK_PAY', 'INR', inrBase, {
+            ref: utr,
+            orderId: orderRef,
+            status: 'Verified (UPI)'
+          });
+          closeModal();
+          toast(`UPI invoice ${tx.id} verified & logged!`, 'success');
+        } catch (err) {
+          showModalMsg('UPI verification failed: ' + err.message, 'error');
+        }
+      });
+
+      // Web3 Crypto Flow: MetaMask eth_sendTransaction -> backend tx verify
+      document.getElementById('payCryptoBtn')?.addEventListener('click', async () => {
+        if (!isConnectorVerified(cfg, 'crypto')) return showModalMsg('Crypto connector not verified.', 'error');
+        if (typeof window.ethereum === 'undefined') return showModalMsg('No EVM wallet (MetaMask) detected.', 'error');
+        try {
+          showModalMsg('Connecting Web3 wallet...');
+          const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+          const from = accounts[0];
+          if (!from) throw new Error('Wallet connection declined.');
+          const curChain = await window.ethereum.request({ method: 'eth_chainId' });
+          if (curChain !== cfg.cryptoChain) {
+            await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: cfg.cryptoChain }] });
+          }
+          const weiVal = BigInt(Math.max(1, Math.round(Number(cryptoEst) * 1e6))) * BigInt(1e12);
+          showModalMsg('Confirm transaction in your Web3 wallet...');
+          const txHash = await window.ethereum.request({
+            method: 'eth_sendTransaction',
+            params: [{ from, to: cfg.cryptoWallet, value: '0x' + weiVal.toString(16) }]
+          });
+          showModalMsg(`Verifying tx ${txHash.slice(0, 12)}... on backend API...`);
+          const v = await fetchGwApi(cfg, '/api/payments/crypto/verify', {
+            method: 'POST',
+            body: JSON.stringify({ txHash, chainId: cfg.cryptoChain, to: cfg.cryptoWallet, amountInr: inrBase, planName })
+          });
+          if (!v || !v.verified) throw new Error(v?.error || 'On-chain transaction not verified.');
+          playShankhChime();
+          const tx = await recordBillingTx(planName, 'CRYPTO_' + chainInfo.symbol, 'INR', inrBase, {
+            ref: txHash,
+            orderId: orderRef,
+            displayAmount: `${cryptoEst} ${chainInfo.symbol}`,
+            status: 'Verified (On-Chain)'
+          });
+          closeModal();
+          toast(`Crypto payment verified! Invoice ${tx.id} issued.`, 'success');
+        } catch (err) {
+          showModalMsg('Crypto payment error: ' + err.message, 'error');
+        }
       });
     }
-    document.getElementById('openPayGatewayBtn').addEventListener('click', () => openPaymentGatewayModal('Custom Invoice'));
+
+    // Expose globally so Robot Parts Shop Checkout (v12.0 IIFE) can invoke with cart total
+    window.openPaymentGatewayModal = openPaymentGatewayModal;
+    window.verifyGatewayConnectors = verifyGatewayConnectors;
+
+    document.getElementById('openPayGatewayBtn')?.addEventListener('click', () => {
+      const fxAmt = parseFloat(document.getElementById('fxAmount')?.value || '1000');
+      const fxFromVal = document.getElementById('fxFrom')?.value || 'INR';
+      const inrApprox = fxFromVal === 'INR' ? fxAmt : fxAmt / (FX_RATES_INR[fxFromVal] || 1);
+      openPaymentGatewayModal('Custom FX Invoice', inrApprox);
+    });
     document.querySelectorAll('.select-plan-btn').forEach(b => b.addEventListener('click', () => openPaymentGatewayModal(b.dataset.plan)));
-    (function loadGwCfg(){ const cfg = safeStorage.get(GW_CONFIG_KEY, {}); if (cfg.upi) document.getElementById('gwUpiVpa').value = cfg.upi; if (cfg.rzp) document.getElementById('gwRazorpayKey').value = cfg.rzp; if (cfg.stripe) document.getElementById('gwStripeKey').value = cfg.stripe; })();
+
+    (function loadGwCfg() {
+      const cfg = getGwConfig();
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
+      setVal('gwApiBaseUrl', cfg.apiBaseUrl);
+      setVal('gwEnvMode', cfg.envMode);
+      setVal('gwMerchantName', cfg.merchantName);
+      setVal('gwUpiVpa', cfg.upi);
+      setVal('gwRazorpayKey', cfg.rzp);
+      setVal('gwStripeKey', cfg.stripe);
+      setVal('gwPaypalClientId', cfg.paypal);
+      setVal('gwCryptoWallet', cfg.cryptoWallet);
+      setVal('gwCryptoChain', cfg.cryptoChain);
+      renderGwConnectorStatus(cfg);
+    })();
+
+    // Handle Stripe Checkout redirect return & verify server-side
+    (async function checkStripeReturn() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('payment') === 'stripe_success' && params.get('session_id')) {
+          const cfg = getGwConfig();
+          const sessionId = params.get('session_id');
+          const planName = params.get('plan') || 'Pro Robotics';
+          const inrBase = Number(params.get('inr') || '999');
+          const v = await fetchGwApi(cfg, `/api/payments/stripe/verify?session_id=${encodeURIComponent(sessionId)}`, { method: 'GET' });
+          if (v && v.verified) {
+            playShankhChime();
+            const tx = await recordBillingTx(planName, 'STRIPE', 'USD', inrBase, {
+              ref: sessionId,
+              orderId: sessionId,
+              status: 'Verified (Stripe)'
+            });
+            toast(`Stripe payment verified! Invoice ${tx.id} issued.`, 'success');
+          } else {
+            toast('Stripe session verification failed.', 'error');
+          }
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (err) {
+        toast('Could not verify Stripe return session: ' + err.message, 'error');
+      }
+    })();
+
     updateFX(); updateBillingDisplay(); renderBillingTxTable();
 
     // -------------------- Problem Solver (IK + PID) --------------------
