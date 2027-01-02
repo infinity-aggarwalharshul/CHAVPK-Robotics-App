@@ -596,7 +596,7 @@
               <span class="text-amber-300 text-sm">💱</span>
             </div>
             <h3 class="text-base font-bold text-white">VPK Pay, FX &amp; Crypto Gateway</h3>
-            <p class="text-xs text-slate-300 leading-relaxed">Payment-flow demonstration only. It does not process UPI, card, bank, or cryptocurrency transactions.</p>
+            <p class="text-xs text-slate-300 leading-relaxed">Server-backed Razorpay, Stripe, and PayPal checkout when configured. UPI and crypto remain unavailable until authoritative settlement verification is set up.</p>
           </button>
 
           <button type="button" data-route="satellite" class="nav-route text-left glass rounded-2xl p-5 space-y-2.5 hover:border-emerald-400/50 transition">
@@ -1940,7 +1940,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl font-bold text-white">Freemium Model &amp; Billing</h2>
-            <p class="text-xs sm:text-sm text-slate-400">Flexible pricing in INR, global currencies, and CHC/EVM Crypto. Paid checkouts are strictly gated by verified Payment Gateway API Connectors.</p>
+            <p class="text-xs sm:text-sm text-slate-400">One-time checkout only; this prototype does not start subscriptions or activate account entitlements. Razorpay, Stripe, and PayPal require a verified backend connector.</p>
           </div>
           <div class="flex items-center gap-2 text-xs">
             <button type="button" id="billMonthlyBtn" class="tab-pill-active px-3 py-1.5 rounded-lg bg-panel2 border border-slate-700">Monthly</button>
@@ -2464,7 +2464,7 @@
         <h3>3. How does lossless compression keep the app fast?</h3>
         <p>The platform uses native browser CompressionStream GZIP compression and compressed JPEG visual assets so payloads stay compact with SHA-256 integrity verification.</p>
         <h3>4. What currencies and payment modes are supported?</h3>
-        <p>The VPK Pay demo gateway supports INR (UPI QR/UTR), highest-paying global currencies (KWD, BHD, OMR, CHF, GBP, EUR, USD, JPY, AED, SGD), and cryptocurrencies (CHC, BTC, ETH, SOL, MATIC, BNB).</p>
+        <p>Configured Razorpay accepts INR, Stripe Checkout supports the currencies enabled by the payment backend, and PayPal uses USD. UPI, bank transfer, and crypto are not available without settlement verifiers. Prices and currency conversions are estimates; checkout is a one-time payment demonstration and does not create subscriptions or grant account entitlements.</p>
       </div>
     </section>
 
@@ -4087,12 +4087,24 @@
     }
 
     function validateGwFormats(cfg) {
-      const isUrl = v => /^https?:\/\/[a-zA-Z0-9.-]+(:\d+)?(\/.*)?$/.test(v);
+      const isUrl = v => {
+        try {
+          const url = new URL(v);
+          const localTestHost = cfg.envMode === 'test'
+            && url.protocol === 'http:'
+            && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+          return (url.protocol === 'https:' || localTestHost)
+            && !url.username
+            && !url.password;
+        } catch {
+          return false;
+        }
+      };
       return {
-        api: cfg.apiBaseUrl ? (isUrl(cfg.apiBaseUrl) ? { ok: true, msg: 'Valid URL' } : { ok: false, msg: 'Invalid http(s) URL' }) : { ok: false, msg: 'Backend URL required' },
+        api: cfg.apiBaseUrl ? (isUrl(cfg.apiBaseUrl) ? { ok: true, msg: 'Valid URL' } : { ok: false, msg: 'HTTPS required (HTTP is allowed only for localhost in test mode)' }) : { ok: false, msg: 'Backend URL required' },
         upi: cfg.upi ? (/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/.test(cfg.upi) ? { ok: true, msg: 'Valid VPA' } : { ok: false, msg: 'Invalid UPI VPA' }) : { ok: false, msg: 'Not configured' },
-        razorpay: cfg.rzp ? (/^rzp_(test|live)_[A-Za-z0-9]{8,}$/.test(cfg.rzp) ? { ok: true, msg: 'Valid Key ID' } : { ok: false, msg: 'Must start with rzp_test_ or rzp_live_' }) : { ok: false, msg: 'Not configured' },
-        stripe: cfg.stripe ? (/^pk_(test|live)_[A-Za-z0-9]{16,}$/.test(cfg.stripe) ? { ok: true, msg: 'Valid Publishable Key' } : { ok: false, msg: 'Must start with pk_test_ or pk_live_' }) : { ok: false, msg: 'Not configured' },
+        razorpay: cfg.rzp ? (cfg.rzp.startsWith(`rzp_${cfg.envMode}_`) && /^rzp_(test|live)_[A-Za-z0-9]{8,}$/.test(cfg.rzp) ? { ok: true, msg: 'Valid Key ID' } : { ok: false, msg: `Must match the ${cfg.envMode} environment` }) : { ok: false, msg: 'Not configured' },
+        stripe: cfg.stripe ? (cfg.stripe.startsWith(`pk_${cfg.envMode}_`) && /^pk_(test|live)_[A-Za-z0-9]{16,}$/.test(cfg.stripe) ? { ok: true, msg: 'Valid Publishable Key' } : { ok: false, msg: `Must match the ${cfg.envMode} environment` }) : { ok: false, msg: 'Not configured' },
         paypal: cfg.paypal ? (cfg.paypal.length >= 20 && !/\s/.test(cfg.paypal) ? { ok: true, msg: 'Valid Client ID' } : { ok: false, msg: 'Client ID too short/invalid' }) : { ok: false, msg: 'Not configured' },
         crypto: cfg.cryptoWallet ? (/^0x[a-fA-F0-9]{40}$/.test(cfg.cryptoWallet) ? { ok: true, msg: 'Valid EVM address' } : { ok: false, msg: 'Must be 0x + 40 hex chars' }) : { ok: false, msg: 'Not configured' }
       };
@@ -4194,20 +4206,28 @@
       if (cfg.apiBaseUrl && fmt.api.ok) {
         try {
           const health = await fetchGwApi(cfg, '/api/payments/health', { method: 'GET' }, 7000);
-          if (health && health.ok) {
+          if (health && health.ok && (!health.mode || health.mode === cfg.envMode)) {
             verified.api = { ok: true, msg: `Connected (${health.mode || cfg.envMode})`, ts };
             const srv = health.connectors || {};
+            const publicKeys = health.publicKeys || {};
+            const publicKeyMatches = (provider, configuredKey) => !publicKeys[provider] || publicKeys[provider] === configuredKey;
             if (cfg.upi && fmt.upi.ok) {
               verified.upi = srv.upi ? { ok: true, msg: 'UPI API ready', ts } : { ok: false, msg: 'Enable UPI on backend', ts };
             }
             if (cfg.rzp && fmt.razorpay.ok) {
-              verified.razorpay = srv.razorpay ? { ok: true, msg: 'Razorpay API ready', ts } : { ok: false, msg: 'Set RAZORPAY keys on backend', ts };
+              verified.razorpay = srv.razorpay && publicKeyMatches('razorpay', cfg.rzp)
+                ? { ok: true, msg: 'Razorpay API ready', ts }
+                : { ok: false, msg: publicKeys.razorpay ? 'Razorpay Key ID does not match backend' : 'Set RAZORPAY keys on backend', ts };
             }
             if (cfg.stripe && fmt.stripe.ok) {
-              verified.stripe = srv.stripe ? { ok: true, msg: 'Stripe API ready', ts } : { ok: false, msg: 'Set STRIPE keys on backend', ts };
+              verified.stripe = srv.stripe && publicKeyMatches('stripe', cfg.stripe)
+                ? { ok: true, msg: 'Stripe API ready', ts }
+                : { ok: false, msg: publicKeys.stripe ? 'Stripe publishable key does not match backend' : 'Set STRIPE keys on backend', ts };
             }
             if (cfg.paypal && fmt.paypal.ok) {
-              verified.paypal = srv.paypal ? { ok: true, msg: 'PayPal API ready', ts } : { ok: false, msg: 'Set PAYPAL keys on backend', ts };
+              verified.paypal = srv.paypal && publicKeyMatches('paypal', cfg.paypal)
+                ? { ok: true, msg: 'PayPal API ready', ts }
+                : { ok: false, msg: publicKeys.paypal ? 'PayPal Client ID does not match backend' : 'Set PAYPAL keys on backend', ts };
             }
             if (cfg.cryptoWallet && fmt.crypto.ok) {
               const hasWallet = typeof window.ethereum !== 'undefined';
@@ -4220,14 +4240,20 @@
               }
             }
           } else {
-            verified.api = { ok: false, msg: 'Health returned ok=false', ts };
+            verified.api = {
+              ok: false,
+              msg: health && health.ok ? 'Backend environment does not match selected mode' : 'Health returned ok=false',
+              ts
+            };
           }
         } catch (err) {
           verified.api = { ok: false, msg: 'Unreachable', ts };
           if (!silent) toast('Backend API check failed: ' + err.message, 'error');
         }
       } else if (!silent) {
-        toast('Enter a valid Backend Verification API URL first.', 'error');
+        toast(cfg.apiBaseUrl && fmt.api.ok
+          ? 'Backend health check failed or its environment does not match the selected mode.'
+          : 'Enter a secure Backend Verification API URL first.', 'error');
       }
 
       cfg.verified = verified;
@@ -4349,7 +4375,8 @@
       return tx;
     }
 
-    function openPaymentGatewayModal(planName = 'Pro Robotics', customAmountInr = null) {
+    function openPaymentGatewayModal(planName = 'Pro Robotics', customAmountInr = null, items = null) {
+      const orderItems = Array.isArray(items) ? items.map(item => ({ id: item.id, qty: item.qty })) : null;
       const isCustom = customAmountInr !== null && customAmountInr !== undefined && !isNaN(Number(customAmountInr));
       const inrBase = isCustom
         ? Math.max(0, Math.round(Number(customAmountInr)))
@@ -4377,7 +4404,9 @@
       const cryptoEst = (inrBase / chainInfo.approxInrPerUnit).toFixed(5);
       const fiatOpts = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'CAD', 'AUD', 'JPY', 'CHF']
         .map(c => `<option value="${c}">${escapeHtml(formatCurrLabel(c))}</option>`).join('');
-      const orderRef = 'ORD-' + Date.now().toString().slice(-8);
+      const orderRef = window.crypto && typeof window.crypto.randomUUID === 'function'
+        ? window.crypto.randomUUID().replace(/-/g, '')
+        : 'ORD-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
       const upiDeepLink = ready.upi
         ? `upi://pay?pa=${encodeURIComponent(cfg.upi)}&pn=${encodeURIComponent(cfg.merchantName)}&am=${inrBase.toFixed(2)}&cu=INR&tr=${encodeURIComponent(orderRef)}&tn=${encodeURIComponent(planName)}`
         : '';
@@ -4492,24 +4521,29 @@
       document.getElementById('modalGoConfigBtn')?.addEventListener('click', jumpToGatewayConfig);
 
       // Razorpay Flow: backend create-order -> Checkout.js -> backend HMAC verify -> record
-      document.getElementById('payRazorpayBtn')?.addEventListener('click', async () => {
+      const razorpayPayButton = document.getElementById('payRazorpayBtn');
+      razorpayPayButton?.addEventListener('click', async () => {
         if (!isConnectorVerified(cfg, 'razorpay')) return showModalMsg('Razorpay connector not verified.', 'error');
+        if (razorpayPayButton.disabled) return;
+        razorpayPayButton.disabled = true;
+        let verifyingPayment = false;
         try {
           showModalMsg('Creating Razorpay order via backend API...');
           await loadExternalScript('https://checkout.razorpay.com/v1/checkout.js', 'rzp-checkout-sdk');
           const order = await fetchGwApi(cfg, '/api/payments/razorpay/create-order', {
             method: 'POST',
-            body: JSON.stringify({ amountInr: inrBase, currency: 'INR', planName, receipt: orderRef })
+            body: JSON.stringify({ amountInr: inrBase, currency: 'INR', planName, items: orderItems, receipt: orderRef, referenceId: orderRef })
           });
           if (!order || !order.orderId) throw new Error('Backend did not return orderId.');
           const rzp = new window.Razorpay({
-            key: cfg.rzp,
+            key: order.keyId || cfg.rzp,
             amount: order.amount || inrBase * 100,
             currency: order.currency || 'INR',
             name: cfg.merchantName,
             description: planName,
             order_id: order.orderId,
             handler: async function (response) {
+              verifyingPayment = true;
               try {
                 showModalMsg('Verifying Razorpay HMAC signature on backend...');
                 const v = await fetchGwApi(cfg, '/api/payments/razorpay/verify', {
@@ -4518,44 +4552,56 @@
                     razorpay_order_id: response.razorpay_order_id,
                     razorpay_payment_id: response.razorpay_payment_id,
                     razorpay_signature: response.razorpay_signature,
-                    planName, amountInr: inrBase
+                    planName, amountInr: inrBase, items: orderItems
                   })
                 });
                 if (!v || !v.verified) throw new Error('Signature verification failed.');
                 playShankhChime();
-                const tx = await recordBillingTx(planName, 'RAZORPAY', 'INR', inrBase, {
+                const verifiedPlanName = v.planName || planName;
+                const verifiedAmountInr = Number(v.amountInr);
+                const tx = await recordBillingTx(verifiedPlanName, 'RAZORPAY', 'INR', verifiedAmountInr, {
                   ref: response.razorpay_payment_id,
                   orderId: response.razorpay_order_id,
+                  displayAmount: v.currencyAmount ? `₹${v.currencyAmount}` : undefined,
                   status: 'Verified (Razorpay)'
                 });
                 closeModal();
                 toast(`Payment verified! Invoice ${tx.id} issued.`, 'success');
               } catch (err) {
+                verifyingPayment = false;
+                razorpayPayButton.disabled = false;
                 showModalMsg('Verification failed: ' + err.message, 'error');
               }
             },
+            modal: { ondismiss: () => { if (!verifyingPayment) razorpayPayButton.disabled = false; } },
             theme: { color: '#22d3ee' }
           });
-          rzp.on('payment.failed', (resp) => showModalMsg('Razorpay failed: ' + (resp.error?.description || 'Declined'), 'error'));
+          rzp.on('payment.failed', (resp) => {
+            razorpayPayButton.disabled = false;
+            showModalMsg('Razorpay failed: ' + (resp.error?.description || 'Declined'), 'error');
+          });
           rzp.open();
         } catch (err) {
+          razorpayPayButton.disabled = false;
           showModalMsg('Razorpay error: ' + err.message, 'error');
         }
       });
 
       // Stripe Flow: backend create-checkout-session -> redirect to Stripe Checkout
-      document.getElementById('payStripeBtn')?.addEventListener('click', async () => {
+      const stripePayButton = document.getElementById('payStripeBtn');
+      stripePayButton?.addEventListener('click', async () => {
         if (!isConnectorVerified(cfg, 'stripe')) return showModalMsg('Stripe connector not verified.', 'error');
+        if (stripePayButton.disabled) return;
+        stripePayButton.disabled = true;
         try {
           const cur = document.getElementById('stripeFiatSelect')?.value || 'USD';
           const amt = cur === 'INR' ? inrBase : Number((inrBase * (FX_RATES_INR[cur] || 0.010682)).toFixed(2));
           showModalMsg('Creating Stripe Checkout Session via backend API...');
-          await loadExternalScript('https://js.stripe.com/v3/', 'stripe-js-sdk');
           const session = await fetchGwApi(cfg, '/api/payments/stripe/create-checkout-session', {
             method: 'POST',
             body: JSON.stringify({
-              planName, amount: amt, currency: cur, amountInr: inrBase,
-              successUrl: window.location.href.split('?')[0] + '?payment=stripe_success&session_id={CHECKOUT_SESSION_ID}&plan=' + encodeURIComponent(planName) + '&inr=' + inrBase,
+              planName, amount: amt, currency: cur, amountInr: inrBase, items: orderItems, referenceId: orderRef,
+              successUrl: window.location.href.split('?')[0] + '?payment=stripe_success&session_id={CHECKOUT_SESSION_ID}',
               cancelUrl: window.location.href.split('?')[0] + '?payment=cancelled'
             })
           });
@@ -4565,28 +4611,53 @@
             const stripe = window.Stripe(cfg.stripe);
             const { error } = await stripe.redirectToCheckout({ sessionId: session.sessionId });
             if (error) throw new Error(error.message);
+          } else if (session.sessionId) {
+            await loadExternalScript('https://js.stripe.com/v3/', 'stripe-js-sdk');
+            const stripe = window.Stripe(cfg.stripe);
+            const { error } = await stripe.redirectToCheckout({ sessionId: session.sessionId });
+            if (error) throw new Error(error.message);
           } else {
             throw new Error('Backend did not return Stripe session url or sessionId.');
           }
         } catch (err) {
+          stripePayButton.disabled = false;
           showModalMsg('Stripe error: ' + err.message, 'error');
         }
       });
 
       // PayPal Flow: backend create-order -> approval URL or capture
-      document.getElementById('payPaypalBtn')?.addEventListener('click', async () => {
+      const paypalPayButton = document.getElementById('payPaypalBtn');
+      paypalPayButton?.addEventListener('click', async () => {
         if (!isConnectorVerified(cfg, 'paypal')) return showModalMsg('PayPal connector not verified.', 'error');
+        if (paypalPayButton.disabled) return;
+        paypalPayButton.disabled = true;
+        const approvalWindow = window.open('about:blank', '_blank');
+        if (approvalWindow) approvalWindow.opener = null;
         try {
           showModalMsg('Creating PayPal order via backend API...');
           const order = await fetchGwApi(cfg, '/api/payments/paypal/create-order', {
             method: 'POST',
-            body: JSON.stringify({ planName, amountUsd: usdEst, amountInr: inrBase, referenceId: orderRef })
+            body: JSON.stringify({ planName, amountUsd: usdEst, amountInr: inrBase, items: orderItems, referenceId: orderRef })
           });
           if (!order || !order.orderId) throw new Error('Backend did not return PayPal orderId.');
           if (order.approveUrl) {
-            window.open(order.approveUrl, '_blank', 'noopener');
-            showModalMsg(`Approve order ${order.orderId} in the opened PayPal tab, then click Capture below.`);
-            const container = document.getElementById('payPaypalBtn')?.parentElement;
+            if (approvalWindow) {
+              approvalWindow.location.href = order.approveUrl;
+            }
+            showModalMsg(approvalWindow
+              ? `Approve order ${order.orderId} in the opened PayPal tab, then click Capture below.`
+              : `Popup was blocked. Open the PayPal approval link, then click Capture.`);
+            const container = paypalPayButton.parentElement;
+            if (container && !approvalWindow && !document.getElementById('paypalApprovalLink')) {
+              const approvalLink = document.createElement('a');
+              approvalLink.id = 'paypalApprovalLink';
+              approvalLink.href = order.approveUrl;
+              approvalLink.target = '_blank';
+              approvalLink.rel = 'noopener noreferrer';
+              approvalLink.className = 'block text-center py-2 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-100 font-semibold';
+              approvalLink.textContent = 'Open PayPal approval';
+              container.appendChild(approvalLink);
+            }
             if (container && !document.getElementById('capturePaypalBtn')) {
               const capBtn = document.createElement('button');
               capBtn.id = 'capturePaypalBtn';
@@ -4595,23 +4666,28 @@
               capBtn.textContent = 'Confirm & Capture PayPal Order';
               container.appendChild(capBtn);
               capBtn.addEventListener('click', async () => {
+                if (capBtn.disabled) return;
+                capBtn.disabled = true;
                 try {
                   showModalMsg('Capturing PayPal order server-side...');
                   const cap = await fetchGwApi(cfg, '/api/payments/paypal/capture-order', {
                     method: 'POST',
-                    body: JSON.stringify({ orderId: order.orderId, planName, amountInr: inrBase })
+                    body: JSON.stringify({ orderId: order.orderId, planName, amountInr: inrBase, items: orderItems })
                   });
                   if (!cap || !cap.verified) throw new Error(cap?.error || 'Order not completed yet.');
                   playShankhChime();
-                  const tx = await recordBillingTx(planName, 'PAYPAL', 'USD', inrBase, {
+                  const verifiedPlanName = cap.planName || planName;
+                  const verifiedAmountInr = Number(cap.amountInr);
+                  const tx = await recordBillingTx(verifiedPlanName, 'PAYPAL', 'USD', verifiedAmountInr, {
                     ref: cap.captureId || order.orderId,
                     orderId: order.orderId,
-                    displayAmount: `$${usdEst}`,
+                    displayAmount: `$${cap.currencyAmount || usdEst}`,
                     status: 'Verified (PayPal)'
                   });
                   closeModal();
                   toast(`PayPal payment captured! Invoice ${tx.id} issued.`, 'success');
                 } catch (err) {
+                  capBtn.disabled = false;
                   showModalMsg('PayPal capture failed: ' + err.message, 'error');
                 }
               });
@@ -4620,17 +4696,22 @@
             throw new Error('Backend did not return approveUrl.');
           }
         } catch (err) {
+          if (approvalWindow && !approvalWindow.closed) approvalWindow.close();
+          paypalPayButton.disabled = false;
           showModalMsg('PayPal error: ' + err.message, 'error');
         }
       });
 
       // UPI Flow: require UTR + backend verification
-      document.getElementById('confirmUpiPayBtn')?.addEventListener('click', async () => {
+      const upiPayButton = document.getElementById('confirmUpiPayBtn');
+      upiPayButton?.addEventListener('click', async () => {
         if (!isConnectorVerified(cfg, 'upi')) return showModalMsg('UPI connector not verified.', 'error');
         const utr = (document.getElementById('upiUtrInput')?.value || '').trim();
         if (!/^[A-Za-z0-9]{10,22}$/.test(utr)) {
           return showModalMsg('Enter a valid 10–22 character UPI UTR / reference number.', 'error');
         }
+        if (upiPayButton.disabled) return;
+        upiPayButton.disabled = true;
         try {
           showModalMsg('Verifying UPI UTR with backend API...');
           const v = await fetchGwApi(cfg, '/api/payments/upi/verify', {
@@ -4647,14 +4728,18 @@
           closeModal();
           toast(`UPI invoice ${tx.id} verified & logged!`, 'success');
         } catch (err) {
+          upiPayButton.disabled = false;
           showModalMsg('UPI verification failed: ' + err.message, 'error');
         }
       });
 
       // Web3 Crypto Flow: MetaMask eth_sendTransaction -> backend tx verify
-      document.getElementById('payCryptoBtn')?.addEventListener('click', async () => {
+      const cryptoPayButton = document.getElementById('payCryptoBtn');
+      cryptoPayButton?.addEventListener('click', async () => {
         if (!isConnectorVerified(cfg, 'crypto')) return showModalMsg('Crypto connector not verified.', 'error');
         if (typeof window.ethereum === 'undefined') return showModalMsg('No EVM wallet (MetaMask) detected.', 'error');
+        if (cryptoPayButton.disabled) return;
+        cryptoPayButton.disabled = true;
         try {
           showModalMsg('Connecting Web3 wallet...');
           const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
@@ -4686,6 +4771,7 @@
           closeModal();
           toast(`Crypto payment verified! Invoice ${tx.id} issued.`, 'success');
         } catch (err) {
+          cryptoPayButton.disabled = false;
           showModalMsg('Crypto payment error: ' + err.message, 'error');
         }
       });
@@ -4725,14 +4811,16 @@
         if (params.get('payment') === 'stripe_success' && params.get('session_id')) {
           const cfg = getGwConfig();
           const sessionId = params.get('session_id');
-          const planName = params.get('plan') || 'Pro Robotics';
-          const inrBase = Number(params.get('inr') || '999');
           const v = await fetchGwApi(cfg, `/api/payments/stripe/verify?session_id=${encodeURIComponent(sessionId)}`, { method: 'GET' });
           if (v && v.verified) {
             playShankhChime();
-            const tx = await recordBillingTx(planName, 'STRIPE', 'USD', inrBase, {
+            const verifiedPlanName = typeof v.planName === 'string' ? v.planName : 'Pro Robotics';
+            const verifiedAmountInr = Number(v.amountInr);
+            const verifiedCurrency = typeof v.currency === 'string' ? v.currency : 'USD';
+            const tx = await recordBillingTx(verifiedPlanName, 'STRIPE', verifiedCurrency, verifiedAmountInr, {
               ref: sessionId,
               orderId: sessionId,
+              displayAmount: v.currencyAmount ? `${verifiedCurrency} ${v.currencyAmount}` : undefined,
               status: 'Verified (Stripe)'
             });
             toast(`Stripe payment verified! Invoice ${tx.id} issued.`, 'success');
@@ -8470,7 +8558,11 @@
       const sub = shopCart.reduce((s, c) => s + (c.qty >= 25 ? c.bulk : c.price) * c.qty, 0);
       const total = Math.round(sub * 1.18);
       if (typeof openPaymentGatewayModal === 'function') {
-        openPaymentGatewayModal(`Robot Parts Shop Order (${shopCart.length} SKU)`, total);
+        openPaymentGatewayModal(
+          `Robot Parts Shop Order (${shopCart.length} SKU)`,
+          total,
+          shopCart.map(item => ({ id: item.id, qty: item.qty }))
+        );
       } else {
         if (typeof showView === 'function') showView('billing');
         if (typeof toast === 'function') toast(`Order total ₹${total.toLocaleString('en-IN')} ready in Billing.`, 'success');
