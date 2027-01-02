@@ -4080,7 +4080,28 @@
       ]
     };
 
-    let turboState = safeStorage.get(TURBO_KEY, { mode: 'manual', active: false, autoApprove: false, safetyGuard: true });
+    const VALID_TURBO_MODES = ['manual', 'assisted', 'turbo'];
+    function normalizeTurboMode(m) {
+      const v = String(m || '').toLowerCase().trim();
+      if (v === 'turbo' || v === 'full') return 'turbo';
+      if (v === 'assisted' || v === 'balanced' || v === 'supervised') return 'assisted';
+      return 'manual';
+    }
+    const rawTurbo = safeStorage.get(TURBO_KEY, null) || {};
+    let turboState = {
+      mode: normalizeTurboMode(rawTurbo.mode),
+      active: normalizeTurboMode(rawTurbo.mode) === 'turbo',
+      autoApprove: Boolean(rawTurbo.autoApprove),
+      safetyGuard: rawTurbo.safetyGuard !== false,
+      history: Array.isArray(rawTurbo.history) ? rawTurbo.history.slice(-30) : []
+    };
+    function persistTurboState() {
+      turboState.active = turboState.mode === 'turbo';
+      safeStorage.set(TURBO_KEY, turboState);
+      if (window.ChavpkDB && typeof window.ChavpkDB.put === 'function') {
+        try { window.ChavpkDB.put('settings', { id: 'turbo', value: turboState, updatedAt: new Date().toISOString() }); } catch {}
+      }
+    }
     let connectorsState = safeStorage.get(CONNECTORS_KEY, DEFAULT_CONNECTORS);
     let attachedItems = safeStorage.get(ATTACH_KEY, []);
     let socialPosts = safeStorage.get(SOCIAL_KEY, [
@@ -4145,6 +4166,52 @@
         if (b) { b.textContent = turboState.mode.toUpperCase(); b.className = badgeCls; }
         if (s) s.value = turboState.mode;
       });
+      const schInfo = document.getElementById('scholarTurboInfo');
+      if (schInfo && !schInfo.dataset.locked) {
+        schInfo.textContent = isTurbo ? 'Autonomous novelty evaluation active (Turbo)' : (turboState.mode === 'assisted' ? 'Assisted citation verification active' : 'Manual paper evaluation mode');
+      }
+      // Sync unified Command Panel (#agTurboPalette)
+      const agDot = document.getElementById('agTurboHeaderDot');
+      const agBadge = document.getElementById('agTurboHeaderBadge');
+      const agSel = document.getElementById('agTurboAutonomySel');
+      const agSafety = document.getElementById('turboSafetyChk');
+      const agAuto = document.getElementById('turboAutoChk');
+      const agGuardPill = document.getElementById('agTurboGuardPill');
+      const agAutoPill = document.getElementById('agTurboAutoPill');
+      const agQueuePill = document.getElementById('agTurboQueuePill');
+      if (agDot) agDot.className = dotCls;
+      if (agBadge) { agBadge.textContent = turboState.mode.toUpperCase(); agBadge.className = badgeCls; }
+      if (agSel) agSel.value = turboState.mode;
+      if (agSafety) agSafety.checked = Boolean(turboState.safetyGuard);
+      if (agAuto) agAuto.checked = Boolean(turboState.autoApprove);
+      if (agGuardPill) {
+        agGuardPill.textContent = `Guard: ${turboState.safetyGuard ? 'ON' : 'OFF'}`;
+        agGuardPill.className = turboState.safetyGuard
+          ? 'px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-200'
+          : 'px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/35 text-rose-200';
+      }
+      if (agAutoPill) {
+        agAutoPill.textContent = `Auto-Approve: ${turboState.autoApprove ? 'ON' : 'OFF'}`;
+        agAutoPill.className = turboState.autoApprove
+          ? 'px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200'
+          : 'px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300';
+      }
+      if (agQueuePill) {
+        const queued = autoTasks.filter(t => t.status === 'queued').length;
+        const running = autoTasks.filter(t => t.status === 'running').length;
+        const done = autoTasks.filter(t => t.status === 'done').length;
+        agQueuePill.textContent = `Queue: ${queued}Q · ${running}R · ${done}D`;
+      }
+      document.querySelectorAll('#agTurboPalette .ag-mode-card').forEach(btn => {
+        const active = btn.dataset.agMode === turboState.mode;
+        btn.className = `ag-mode-card p-2.5 rounded-xl border text-left transition ${
+          active
+            ? (btn.dataset.agMode === 'turbo' ? 'bg-amber-500/15 border-amber-400/70 text-amber-100 shadow-lg shadow-amber-500/10'
+              : btn.dataset.agMode === 'assisted' ? 'bg-cyan-500/15 border-cyan-400/70 text-cyan-100 shadow-lg shadow-cyan-500/10'
+              : 'bg-slate-700/60 border-slate-400/60 text-white')
+            : 'bg-panel2/80 border-slate-700/80 text-slate-300 hover:border-slate-500'
+        }`;
+      });
     }
 
     function logAuto(msg) {
@@ -4156,46 +4223,109 @@
       box.prepend(row);
     }
 
-    function openTurboModal() {
-      openModal('Turbo Mode Command Panel', `
-        <div class="space-y-4 text-xs">
-          <p class="text-slate-300">Control autonomous execution across Robotics tasks, Research pipelines, and Agentic AI workflows.</p>
-          <div class="grid grid-cols-3 gap-2">
-            ${['manual', 'assisted', 'turbo'].map(m => `
-              <button type="button" data-set-turbo="${m}" class="turbo-mode-choice p-3 rounded-xl border text-center font-bold transition ${turboState.mode === m ? 'turbo-active' : 'bg-panel2 border-slate-700 text-slate-300'}">
-                <div class="capitalize">${m}</div>
-                <div class="text-[10px] font-normal text-slate-400 mt-0.5">${m === 'manual' ? 'Step approval' : (m === 'assisted' ? 'Safe auto-run' : 'Full autonomy')}</div>
-              </button>
-            `).join('')}
-          </div>
-          <label class="flex items-center justify-between p-3 rounded-xl bg-panel2 border border-slate-700">
-            <span>Safety Interlock Guard (E-Stop Override Protection)</span>
-            <input id="turboSafetyChk" type="checkbox" ${turboState.safetyGuard ? 'checked' : ''} class="accent-emerald-400" />
-          </label>
-          <label class="flex items-center justify-between p-3 rounded-xl bg-panel2 border border-slate-700">
-            <span>Auto-Approve Verified Mission Steps</span>
-            <input id="turboAutoChk" type="checkbox" ${turboState.autoApprove ? 'checked' : ''} class="accent-amber-400" />
-          </label>
-          <button id="turboLaunchMissionBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-cyan-400 text-slate-950 font-bold">Open Autonomous Robots Queue</button>
-        </div>
-      `);
-      document.querySelectorAll('.turbo-mode-choice').forEach(btn => btn.addEventListener('click', () => {
-        turboState.mode = btn.dataset.setTurbo;
-        turboState.active = turboState.mode === 'turbo';
-        safeStorage.set(TURBO_KEY, turboState);
-        syncHeaderBadges();
-        logAuto(`Turbo mode switched to ${turboState.mode.toUpperCase()}`);
-        toast(`Turbo Mode set to ${turboState.mode.toUpperCase()}.`, 'success');
-        openTurboModal();
-      }));
-      document.getElementById('turboSafetyChk')?.addEventListener('change', e => { turboState.safetyGuard = e.target.checked; safeStorage.set(TURBO_KEY, turboState); });
-      document.getElementById('turboAutoChk')?.addEventListener('change', e => { turboState.autoApprove = e.target.checked; safeStorage.set(TURBO_KEY, turboState); });
-      document.getElementById('turboLaunchMissionBtn')?.addEventListener('click', () => {
-        closeModal();
-        showView('robotics');
-        switchRobTab('autonomous');
-      });
+    function dispatchAutoQueue() {
+      if (autoInterval) clearInterval(autoInterval);
+      const speed = turboState.mode === 'turbo' ? 1100 : (turboState.mode === 'assisted' ? 1900 : 2800);
+      runAutoStep();
+      autoInterval = setInterval(runAutoStep, speed);
+      syncHeaderBadges();
+      toast(`Dispatched queue in ${turboState.mode.toUpperCase()} mode (${(speed / 1000).toFixed(1)}s step).`, 'success');
     }
+
+    function pauseAutoQueue() {
+      if (autoInterval) { clearInterval(autoInterval); autoInterval = null; }
+      const badge = document.getElementById('autoQueueStatusBadge');
+      if (badge) badge.textContent = 'Paused';
+      logAuto('Queue paused by operator.');
+      syncHeaderBadges();
+    }
+
+    function triggerEmergencyStop() {
+      if (autoInterval) { clearInterval(autoInterval); autoInterval = null; }
+      autoTasks.forEach(t => { if (t.status === 'running') t.status = 'queued'; });
+      safeStorage.set(AUTO_TASKS_KEY, autoTasks);
+      renderAutoTasks();
+      const badge = document.getElementById('autoQueueStatusBadge');
+      if (badge) badge.textContent = 'E-STOP ACTIVE';
+      logAuto('EMERGENCY STOP triggered. Active actuators halted.');
+      syncHeaderBadges();
+      toast('Emergency Stop engaged!', 'error');
+    }
+
+    function openTurboModal() {
+      if (window.ChavpkTurbo && typeof window.ChavpkTurbo.openPanel === 'function') {
+        window.ChavpkTurbo.openPanel();
+      }
+    }
+
+    window.showView = showView;
+    window.switchRobTab = switchRobTab;
+    window.toast = toast;
+    window.ChavpkTurbo = {
+      getState: () => ({ ...turboState }),
+      setMode(mode, source = '') {
+        const next = normalizeTurboMode(mode);
+        turboState.mode = next;
+        persistTurboState();
+        syncHeaderBadges();
+        const tag = source ? ` via ${source}` : '';
+        logAuto(`Turbo mode switched to ${next.toUpperCase()}${tag}.`);
+        if (window.__agLog) window.__agLog(`Autonomy mode → ${next.toUpperCase()}${tag}`, next === 'turbo' ? 'text-amber-300' : (next === 'assisted' ? 'text-cyan-300' : 'text-slate-300'));
+        toast(`Turbo Mode set to ${next.toUpperCase()}.`, 'success');
+        return next;
+      },
+      setOption(key, value) {
+        if (key === 'safetyGuard' || key === 'autoApprove') {
+          turboState[key] = Boolean(value);
+          persistTurboState();
+          syncHeaderBadges();
+          const label = key === 'safetyGuard' ? 'Safety Interlock Guard' : 'Auto-Approve Verified Steps';
+          logAuto(`${label}: ${turboState[key] ? 'ON' : 'OFF'}`);
+          if (window.__agLog) window.__agLog(`${label} → ${turboState[key] ? 'ON' : 'OFF'}`, turboState[key] ? 'text-emerald-300' : 'text-rose-300');
+        }
+      },
+      recordCommand(cmd) {
+        const clean = String(cmd || '').trim();
+        if (!clean) return;
+        turboState.history = [...turboState.history.filter(h => h !== clean), clean].slice(-30);
+        persistTurboState();
+      },
+      getHistory: () => [...turboState.history],
+      syncAll: syncHeaderBadges,
+      dispatchQueue: dispatchAutoQueue,
+      pauseQueue: pauseAutoQueue,
+      emergencyStop: triggerEmergencyStop,
+      getQueueStats: () => ({
+        total: autoTasks.length,
+        queued: autoTasks.filter(t => t.status === 'queued').length,
+        running: autoTasks.filter(t => t.status === 'running').length,
+        done: autoTasks.filter(t => t.status === 'done').length,
+        active: Boolean(autoInterval)
+      }),
+      navigate(viewId, tabId = null) {
+        showView(viewId);
+        if (tabId && viewId === 'robotics') switchRobTab(tabId);
+      },
+      openPanel() {
+        const el = document.getElementById('agTurboPalette');
+        if (!el) return;
+        syncHeaderBadges();
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        setTimeout(() => document.getElementById('agTurboCmdInput')?.focus(), 40);
+      },
+      closePanel() {
+        const el = document.getElementById('agTurboPalette');
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      },
+      togglePanel() {
+        const el = document.getElementById('agTurboPalette');
+        if (!el) return;
+        el.classList.contains('hidden') ? this.openPanel() : this.closePanel();
+      }
+    };
 
     function openConnectorsModal() {
       const rows = connectorsState.map((c, idx) => `
@@ -4650,11 +4780,7 @@
     document.querySelectorAll('.rob-tab-btn').forEach(b => b.addEventListener('click', () => switchRobTab(b.dataset.robTab)));
 
     document.getElementById('autoModeLevelSelect')?.addEventListener('change', e => {
-      turboState.mode = e.target.value;
-      turboState.active = turboState.mode === 'turbo';
-      safeStorage.set(TURBO_KEY, turboState);
-      syncHeaderBadges();
-      logAuto(`Autonomy level set to ${turboState.mode.toUpperCase()}`);
+      window.ChavpkTurbo.setMode(e.target.value, 'Autonomous Tab');
     });
 
     document.getElementById('addAutoTaskForm')?.addEventListener('submit', e => {
@@ -4670,31 +4796,9 @@
       if (turboState.mode === 'turbo' && !autoInterval) autoInterval = setInterval(runAutoStep, 1400);
     });
 
-    document.getElementById('dispatchAutoQueueBtn')?.addEventListener('click', () => {
-      if (autoInterval) clearInterval(autoInterval);
-      const speed = turboState.mode === 'turbo' ? 1100 : (turboState.mode === 'assisted' ? 1900 : 2800);
-      runAutoStep();
-      autoInterval = setInterval(runAutoStep, speed);
-      toast(`Dispatched queue in ${turboState.mode.toUpperCase()} mode.`, 'success');
-    });
-
-    document.getElementById('pauseAutoQueueBtn')?.addEventListener('click', () => {
-      if (autoInterval) { clearInterval(autoInterval); autoInterval = null; }
-      const badge = document.getElementById('autoQueueStatusBadge');
-      if (badge) badge.textContent = 'Paused';
-      logAuto('Queue paused by operator.');
-    });
-
-    document.getElementById('abortAutoQueueBtn')?.addEventListener('click', () => {
-      if (autoInterval) { clearInterval(autoInterval); autoInterval = null; }
-      autoTasks.forEach(t => { if (t.status === 'running') t.status = 'queued'; });
-      safeStorage.set(AUTO_TASKS_KEY, autoTasks);
-      renderAutoTasks();
-      const badge = document.getElementById('autoQueueStatusBadge');
-      if (badge) badge.textContent = 'E-STOP ACTIVE';
-      logAuto('EMERGENCY STOP triggered. Active actuators halted.');
-      toast('Emergency Stop engaged!', 'error');
-    });
+    document.getElementById('dispatchAutoQueueBtn')?.addEventListener('click', dispatchAutoQueue);
+    document.getElementById('pauseAutoQueueBtn')?.addEventListener('click', pauseAutoQueue);
+    document.getElementById('abortAutoQueueBtn')?.addEventListener('click', triggerEmergencyStop);
 
     document.getElementById('clearAutoLogBtn')?.addEventListener('click', () => {
       const box = document.getElementById('autoExecutionLog');
@@ -5711,20 +5815,14 @@
 
     // ==================== AI STUDIO TURBO MODE CONTROLS ====================
     document.getElementById('studioTurboModeSelect')?.addEventListener('change', e => {
-      if (typeof turboState === 'undefined') return;
-      turboState.mode = e.target.value;
-      turboState.active = turboState.mode === 'turbo';
-      if (typeof safeStorage !== 'undefined' && typeof TURBO_KEY !== 'undefined') safeStorage.set(TURBO_KEY, turboState);
-      if (window.ChavpkDB) window.ChavpkDB.put('settings', { id: 'turbo', value: turboState });
-      if (typeof syncHeaderBadges === 'function') syncHeaderBadges();
-      if (typeof toast === 'function') toast(`AI Studio Turbo Mode set to ${turboState.mode.toUpperCase()}`, 'success');
+      window.ChavpkTurbo?.setMode(e.target.value, 'AI Studio');
     });
     document.getElementById('studioOpenTurboBtn')?.addEventListener('click', () => {
-      if (typeof openTurboModal === 'function') openTurboModal();
+      window.ChavpkTurbo?.openPanel();
     });
     document.getElementById('studioRunAutoDagBtn')?.addEventListener('click', () => {
       const nodes = document.querySelectorAll('#dagPipeline .dag-node');
-      const isTurbo = typeof turboState !== 'undefined' && turboState.mode === 'turbo';
+      const isTurbo = window.ChavpkTurbo?.getState().mode === 'turbo';
       const stepMs = isTurbo ? 140 : 280;
       nodes.forEach((n, i) => setTimeout(() => {
         nodes.forEach(x => x.classList.remove('node-pulse', 'border-cyan-400', 'border-amber-400'));
@@ -6209,14 +6307,10 @@
 
     // 1. Scholar Turbo Mode Wiring (Req 8)
     document.getElementById('scholarTurboModeSelect')?.addEventListener('change', e => {
-      const st = safeStorage.get(TURBO_KEY, { mode: 'manual', active: false, autoApprove: false, safetyGuard: true });
-      st.mode = e.target.value; st.active = st.mode === 'turbo'; safeStorage.set(TURBO_KEY, st);
-      const studioSel = document.getElementById('studioTurboModeSelect');
-      if (studioSel) { studioSel.value = st.mode; studioSel.dispatchEvent(new Event('change')); }
-      toast(`Scholar Turbo Mode: ${st.mode.toUpperCase()}`, 'success');
+      window.ChavpkTurbo?.setMode(e.target.value, 'Scholar Lab');
     });
     document.getElementById('scholarOpenTurboBtn')?.addEventListener('click', () => {
-      document.getElementById('robOpenTurboBtn')?.click();
+      window.ChavpkTurbo?.openPanel();
     });
     document.getElementById('scholarRunTurboEvalBtn')?.addEventListener('click', () => {
       const inp = document.getElementById('scholarQueryInput');
@@ -6289,12 +6383,9 @@
     renderCodeLangList();
     document.getElementById('codeLangSearch')?.addEventListener('input', e => renderCodeLangList(e.target.value));
     document.getElementById('codeTurboModeSelect')?.addEventListener('change', e => {
-      const st = safeStorage.get(TURBO_KEY, { mode: 'manual', active: false, autoApprove: false, safetyGuard: true });
-      st.mode = e.target.value; st.active = st.mode === 'turbo'; safeStorage.set(TURBO_KEY, st);
-      const studioSel = document.getElementById('studioTurboModeSelect');
-      if (studioSel) { studioSel.value = st.mode; studioSel.dispatchEvent(new Event('change')); }
+      window.ChavpkTurbo?.setMode(e.target.value, 'Coding Studio');
     });
-    document.getElementById('codeOpenTurboBtn')?.addEventListener('click', () => { document.getElementById('robOpenTurboBtn')?.click(); });
+    document.getElementById('codeOpenTurboBtn')?.addEventListener('click', () => { window.ChavpkTurbo?.openPanel(); });
     document.getElementById('codeAttachBtn')?.addEventListener('click', () => { document.getElementById('studioAttachBtn')?.click(); });
     document.getElementById('codeVoiceBtn')?.addEventListener('click', () => document.getElementById('liveVoiceSessionBtn')?.click());
     document.getElementById('codeDownloadBtn')?.addEventListener('click', () => {
@@ -6413,7 +6504,7 @@
       toast('Applied safe auto-fixes & re-scanned!', 'success');
     });
     document.getElementById('dbgAttachBtn')?.addEventListener('click', () => { document.getElementById('studioAttachBtn')?.click(); });
-    document.getElementById('dbgOpenTurboBtn')?.addEventListener('click', () => { document.getElementById('robOpenTurboBtn')?.click(); });
+    document.getElementById('dbgOpenTurboBtn')?.addEventListener('click', () => { window.ChavpkTurbo?.openPanel(); });
     document.getElementById('dbgExportBtn')?.addEventListener('click', () => {
       triggerDownload('chavpk-debug-report.txt', document.getElementById('dbgResultsList')?.innerText || 'No scan yet.', 'text/plain');
       toast('Exported diagnostics report!', 'success');
@@ -6525,41 +6616,117 @@
   })();
   </script>
 
-  <!-- ==================== v13.0 ANTIGRAVITY TURBO COMMAND PALETTE ==================== -->
-  <div id="agTurboPalette" class="fixed inset-0 z-50 hidden items-start justify-center pt-16 px-4 bg-slate-950/70 backdrop-blur-sm">
-    <div class="w-full max-w-2xl rounded-2xl bg-[#07131e] border border-amber-400/50 shadow-2xl shadow-amber-500/15 overflow-hidden text-xs">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-950/80">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-          <span class="font-bold text-amber-300">Turbo Mode Command Panel</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200">Antigravity IDE</span>
+  <!-- ==================== v13.0 UNIFIED TURBO MODE COMMAND PANEL ==================== -->
+  <div id="agTurboPalette" class="fixed inset-0 z-50 hidden items-start justify-center pt-10 sm:pt-14 px-4 bg-slate-950/75 backdrop-blur-sm">
+    <div role="dialog" aria-modal="true" aria-labelledby="agTurboTitle" class="w-full max-w-3xl rounded-2xl bg-[#07131e] border border-amber-400/50 shadow-2xl shadow-amber-500/15 overflow-hidden text-xs max-h-[88vh] flex flex-col">
+      <!-- Header -->
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-800 bg-slate-950/90 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="agTurboHeaderDot" class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>
+          <span id="agTurboTitle" class="font-bold text-amber-300 truncate">Turbo Mode Command Panel</span>
+          <span id="agTurboHeaderBadge" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-[10px] text-slate-300 font-semibold">MANUAL</span>
         </div>
-        <div class="flex items-center gap-2">
-          <select id="agTurboAutonomySel" class="bg-panel2 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-amber-200">
-            <option value="assist">Assist (Confirm All)</option>
-            <option value="balanced" selected>Balanced (Guardrails)</option>
-            <option value="full">Full Auto (Sandbox)</option>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden sm:inline text-[10px] text-slate-400 font-mono">Ctrl+Shift+T</span>
+          <select id="agTurboAutonomySel" aria-label="Turbo autonomy mode" class="bg-panel2 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-amber-200 focus:outline-none focus:border-amber-400">
+            <option value="manual">Manual (Approve)</option>
+            <option value="assisted">Assisted (Safe)</option>
+            <option value="turbo">Turbo (Full Auto)</option>
           </select>
-          <button type="button" id="agTurboCloseBtn" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white">Esc</button>
+          <button type="button" id="agTurboCloseBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white border border-slate-700">Esc</button>
         </div>
       </div>
-      <div class="p-4 space-y-3">
-        <form id="agTurboCmdForm" class="flex gap-2">
-          <input id="agTurboCmdInput" type="text" placeholder="Type /command (/shop, /pcb, /3d, /cad, /coding, /debug, /billing, /research)..." class="flex-1 bg-panel2 border border-amber-400/35 rounded-xl px-3 py-2.5 text-white font-mono text-xs focus:outline-none focus:border-amber-300" />
-          <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-cyan-400 text-slate-950 font-bold">Execute</button>
-        </form>
-        <div class="flex flex-wrap gap-1.5 text-[10px]">
-          <button type="button" data-ag-cmd="/shop" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-amber-200 hover:border-amber-400">/shop</button>
-          <button type="button" data-ag-cmd="/pcb" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-emerald-200 hover:border-emerald-400">/pcb</button>
-          <button type="button" data-ag-cmd="/3d" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-emerald-200 hover:border-emerald-400">/3d</button>
-          <button type="button" data-ag-cmd="/coding" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-sky-200 hover:border-sky-400">/coding</button>
-          <button type="button" data-ag-cmd="/debug" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-rose-200 hover:border-rose-400">/debug</button>
-          <button type="button" data-ag-cmd="/cad" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-cyan-200 hover:border-cyan-400">/cad</button>
-          <button type="button" data-ag-cmd="/billing" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-purple-200 hover:border-purple-400">/billing</button>
-          <button type="button" data-ag-cmd="/software-sync" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-cyan-200 hover:border-cyan-400">/software-sync</button>
+
+      <!-- Body -->
+      <div class="p-4 space-y-3.5 overflow-y-auto">
+        <!-- Mode Cards -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-ag-mode="manual" class="ag-mode-card p-2.5 rounded-xl border text-left transition bg-panel2/80 border-slate-700/80 text-slate-300">
+            <div class="font-bold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-400"></span>Manual</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Step approval · 2.8s cadence</div>
+          </button>
+          <button type="button" data-ag-mode="assisted" class="ag-mode-card p-2.5 rounded-xl border text-left transition bg-panel2/80 border-slate-700/80 text-slate-300">
+            <div class="font-bold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-300"></span>Assisted</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Safe auto-run · 1.9s cadence</div>
+          </button>
+          <button type="button" data-ag-mode="turbo" class="ag-mode-card p-2.5 rounded-xl border text-left transition bg-panel2/80 border-slate-700/80 text-slate-300">
+            <div class="font-bold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-300"></span>Turbo</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Full autonomy · 1.1s cadence</div>
+          </button>
         </div>
-        <div id="agTurboLog" class="h-28 overflow-y-auto p-3 rounded-xl bg-slate-950/90 border border-slate-800 font-mono text-[11px] text-slate-300 space-y-1">
-          <div class="text-amber-300">[READY] Antigravity Turbo IDE Engine online · Press Ctrl+Shift+T anytime.</div>
+
+        <!-- Status Strip & Safety Toggles -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-panel2/80 border border-slate-700/80 cursor-pointer hover:border-emerald-400/50">
+            <span class="text-slate-200">Safety Interlock Guard <span class="text-[10px] text-slate-400 block">E-Stop override protection</span></span>
+            <input id="turboSafetyChk" type="checkbox" checked class="accent-emerald-400 w-4 h-4" />
+          </label>
+          <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-panel2/80 border border-slate-700/80 cursor-pointer hover:border-amber-400/50">
+            <span class="text-slate-200">Auto-Approve Verified Steps <span class="text-[10px] text-slate-400 block">Skip confirmation on safe DAGs</span></span>
+            <input id="turboAutoChk" type="checkbox" class="accent-amber-400 w-4 h-4" />
+          </label>
+        </div>
+
+        <!-- Live Telemetry Pills -->
+        <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+          <span id="agTurboQueuePill" class="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-cyan-200">Queue: 0Q · 0R · 0D</span>
+          <span id="agTurboGuardPill" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">Guard: ON</span>
+          <span id="agTurboAutoPill" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300">Auto-Approve: OFF</span>
+        </div>
+
+        <!-- Slash Command Input + Live Autocomplete -->
+        <div class="relative">
+          <form id="agTurboCmdForm" class="flex gap-2">
+            <input id="agTurboCmdInput" type="text" autocomplete="off" placeholder="Type /command (/help, /mode turbo, /dispatch, /dag, /shop, /pcb, /coding, /debug)..." class="flex-1 bg-panel2 border border-amber-400/40 rounded-xl px-3 py-2.5 text-white font-mono text-xs focus:outline-none focus:border-amber-300" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-cyan-400 text-slate-950 font-bold hover:brightness-110 transition">Execute</button>
+          </form>
+          <div id="agTurboSuggestions" class="hidden mt-1.5 max-h-36 overflow-y-auto rounded-xl bg-slate-950/95 border border-slate-700 divide-y divide-slate-800/80 text-[11px]"></div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="space-y-1.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Actions</div>
+          <div class="flex flex-wrap gap-1.5 text-[10px]">
+            <button type="button" data-ag-cmd="/dispatch" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 hover:border-emerald-300">Dispatch Queue</button>
+            <button type="button" data-ag-cmd="/pause" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-slate-800 border border-slate-600 text-slate-200 hover:border-slate-400">Pause Queue</button>
+            <button type="button" data-ag-cmd="/estop" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-400/45 text-rose-200 hover:border-rose-300">E-Stop</button>
+            <button type="button" data-ag-cmd="/dag" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 hover:border-amber-300">Run 5-Node DAG</button>
+            <button type="button" data-ag-cmd="/scholar" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 hover:border-cyan-300">Scholar Eval</button>
+            <button type="button" data-ag-cmd="/sync" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-400/40 text-purple-200 hover:border-purple-300">Sync APIs</button>
+            <button id="turboLaunchMissionBtn" type="button" data-ag-cmd="/autonomous" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-cyan-200 hover:border-cyan-400">Open Queue View</button>
+          </div>
+        </div>
+
+        <!-- Quick Navigation -->
+        <div class="space-y-1.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Quick Jump</div>
+          <div class="flex flex-wrap gap-1.5 text-[10px]">
+            <button type="button" data-ag-cmd="/shop" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-amber-200 hover:border-amber-400">/shop</button>
+            <button type="button" data-ag-cmd="/pcb" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-emerald-200 hover:border-emerald-400">/pcb</button>
+            <button type="button" data-ag-cmd="/3d" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-emerald-200 hover:border-emerald-400">/3d</button>
+            <button type="button" data-ag-cmd="/cad" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-cyan-200 hover:border-cyan-400">/cad</button>
+            <button type="button" data-ag-cmd="/coding" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-sky-200 hover:border-sky-400">/coding</button>
+            <button type="button" data-ag-cmd="/debug" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-rose-200 hover:border-rose-400">/debug</button>
+            <button type="button" data-ag-cmd="/research" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-indigo-200 hover:border-indigo-400">/research</button>
+            <button type="button" data-ag-cmd="/billing" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-purple-200 hover:border-purple-400">/billing</button>
+            <button type="button" data-ag-cmd="/sql" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-teal-200 hover:border-teal-400">/sql</button>
+            <button type="button" data-ag-cmd="/vault" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-slate-200 hover:border-slate-400">/vault</button>
+            <button type="button" data-ag-cmd="/software-sync" class="ag-quick-cmd px-2.5 py-1 rounded-full bg-panel2 border border-slate-700 text-cyan-200 hover:border-cyan-400">/software-sync</button>
+          </div>
+        </div>
+
+        <!-- Console Log -->
+        <div class="rounded-xl bg-slate-950/90 border border-slate-800 overflow-hidden">
+          <div class="flex items-center justify-between px-3 py-1.5 border-b border-slate-800/80 text-[10px] text-slate-400">
+            <span class="font-mono">Execution Log (Up/Down for history)</span>
+            <div class="flex items-center gap-2">
+              <button type="button" id="agTurboCopyLogBtn" class="hover:text-cyan-300">Copy</button>
+              <button type="button" id="agTurboClearLogBtn" class="hover:text-rose-300">Clear</button>
+            </div>
+          </div>
+          <div id="agTurboLog" class="h-32 overflow-y-auto p-3 font-mono text-[11px] text-slate-300 space-y-1">
+            <div class="text-amber-300">[READY] Unified Turbo Mode Command Panel online · Type /help or press Ctrl+Shift+T.</div>
+          </div>
         </div>
       </div>
     </div>
@@ -6568,87 +6735,249 @@
   <script>
   (() => {
     // -------------------- v13.0 ENTERPRISE UPGRADES --------------------
-    // A) Antigravity IDE Turbo Command Palette (Ctrl/Cmd+Shift+T)
+    // A) Unified Turbo Mode Command Panel (Ctrl/Cmd+Shift+T)
     const agPalette = document.getElementById('agTurboPalette');
     const agInput = document.getElementById('agTurboCmdInput');
     const agLog = document.getElementById('agTurboLog');
+    const agSuggestions = document.getElementById('agTurboSuggestions');
     const agAutonomySel = document.getElementById('agTurboAutonomySel');
+    const agSafetyChk = document.getElementById('turboSafetyChk');
+    const agAutoChk = document.getElementById('turboAutoChk');
+    let histIdx = -1;
+
+    const COMMAND_CATALOG = [
+      { cmd: '/mode manual', desc: 'Switch autonomy mode to Manual (2.8s cadence)' },
+      { cmd: '/mode assisted', desc: 'Switch autonomy mode to Assisted (1.9s cadence)' },
+      { cmd: '/mode turbo', desc: 'Switch autonomy mode to Turbo (1.1s cadence)' },
+      { cmd: '/dispatch', desc: 'Start autonomous mission queue dispatch' },
+      { cmd: '/pause', desc: 'Pause the active autonomous mission queue' },
+      { cmd: '/estop', desc: 'Trigger Emergency Stop & halt active actuators' },
+      { cmd: '/dag', desc: 'Navigate to AI Studio & run 5-node LangGraph DAG' },
+      { cmd: '/scholar', desc: 'Open Scholar Lab & run Turbo novelty evaluation' },
+      { cmd: '/sync', desc: 'Sync live GitHub + OpenAlex APIs (offline-safe)' },
+      { cmd: '/software-sync', desc: 'Sync ROS 2 / MoveIt 2 / Nav2 GitHub stars' },
+      { cmd: '/safety on', desc: 'Enable Safety Interlock Guard' },
+      { cmd: '/safety off', desc: 'Disable Safety Interlock Guard' },
+      { cmd: '/auto on', desc: 'Enable Auto-Approve Verified Steps' },
+      { cmd: '/auto off', desc: 'Disable Auto-Approve Verified Steps' },
+      { cmd: '/shop', desc: 'Open Robotics Hub › Shop' },
+      { cmd: '/pcb', desc: 'Open Robotics Hub › Hardware / PCB' },
+      { cmd: '/3d', desc: 'Open Robotics Hub › 3D Printing' },
+      { cmd: '/cad', desc: 'Open Robotics Hub › CAD Studio' },
+      { cmd: '/coding', desc: 'Open Robotics Hub › Coding Studio' },
+      { cmd: '/debug', desc: 'Open Robotics Hub › Debugging' },
+      { cmd: '/research', desc: 'Open Robotics Hub › Research' },
+      { cmd: '/humanoid', desc: 'Open Robotics Hub › Humanoid' },
+      { cmd: '/autonomous', desc: 'Open Robotics Hub › Autonomous Queue' },
+      { cmd: '/marketing', desc: 'Open Robotics Hub › Marketing' },
+      { cmd: '/industrial', desc: 'Open Robotics Hub › Industrial Robots' },
+      { cmd: '/software', desc: 'Open Robotics Hub › Software Stack' },
+      { cmd: '/clientquery', desc: 'Open Robotics Hub › Client Query' },
+      { cmd: '/studio', desc: 'Open AI Studio' },
+      { cmd: '/billing', desc: 'Open Billing & Plans' },
+      { cmd: '/sql', desc: 'Open 10T SQL Sandbox' },
+      { cmd: '/vault', desc: 'Open Data Vault & IndexedDB Console' },
+      { cmd: '/social', desc: 'Open Research Social Hub' },
+      { cmd: '/satellite', desc: 'Open Satellite & Mapping View' },
+      { cmd: '/currency', desc: 'Open Currency Converter' },
+      { cmd: '/solver', desc: 'Open Scientific Solver' },
+      { cmd: '/security', desc: 'Open Security Center' },
+      { cmd: '/gallery', desc: 'Open Creations Gallery' },
+      { cmd: '/about', desc: 'Open About CHAVPK' },
+      { cmd: '/clear', desc: 'Clear command panel execution log' },
+      { cmd: '/help', desc: 'List available Turbo slash commands' }
+    ];
+
+    const NAV_MAP = {
+      '/shop': ['robotics', 'shop'],
+      '/pcb': ['robotics', 'hardware'],
+      '/hardware': ['robotics', 'hardware'],
+      '/3d': ['robotics', 'print3d'],
+      '/print3d': ['robotics', 'print3d'],
+      '/cad': ['robotics', 'cad'],
+      '/coding': ['robotics', 'coding'],
+      '/debug': ['robotics', 'debugging'],
+      '/research': ['robotics', 'research'],
+      '/humanoid': ['robotics', 'humanoid'],
+      '/autonomous': ['robotics', 'autonomous'],
+      '/marketing': ['robotics', 'marketing'],
+      '/industrial': ['robotics', 'industrial'],
+      '/software': ['robotics', 'software'],
+      '/clientquery': ['robotics', 'clientquery'],
+      '/studio': ['studio', null],
+      '/billing': ['billing', null],
+      '/sql': ['sql', null],
+      '/vault': ['vault', null],
+      '/social': ['social', null],
+      '/satellite': ['satellite', null],
+      '/currency': ['currency', null],
+      '/solver': ['solver', null],
+      '/security': ['security', null],
+      '/gallery': ['gallery', null],
+      '/about': ['about', null]
+    };
 
     function logAg(msg, cls = 'text-slate-300') {
       if (!agLog) return;
       const d = document.createElement('div');
       d.className = cls;
-      d.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      d.textContent = `[${new Date().toLocaleTimeString([], { hour12: false })}] ${msg}`;
       agLog.appendChild(d);
       agLog.scrollTop = agLog.scrollHeight;
     }
-    function openAgPalette() {
-      if (!agPalette) return;
-      agPalette.classList.remove('hidden');
-      agPalette.classList.add('flex');
-      setTimeout(() => agInput?.focus(), 40);
-    }
+    window.__agLog = logAg;
+
+    function openAgPalette() { window.ChavpkTurbo?.openPanel(); }
     function closeAgPalette() {
-      if (!agPalette) return;
-      agPalette.classList.add('hidden');
-      agPalette.classList.remove('flex');
+      window.ChavpkTurbo?.closePanel();
+      if (agSuggestions) agSuggestions.classList.add('hidden');
     }
+
+    function renderSuggestions(query) {
+      if (!agSuggestions) return;
+      const q = (query || '').trim().toLowerCase();
+      if (!q.startsWith('/')) { agSuggestions.classList.add('hidden'); return; }
+      const matches = COMMAND_CATALOG.filter(item => item.cmd.includes(q) || item.desc.toLowerCase().includes(q)).slice(0, 7);
+      if (!matches.length) { agSuggestions.classList.add('hidden'); return; }
+      agSuggestions.innerHTML = matches.map(m =>
+        `<button type="button" data-fill-cmd="${m.cmd}" class="w-full px-3 py-2 text-left flex items-center justify-between gap-3 hover:bg-slate-800/80 transition">
+          <span class="font-mono text-amber-300">${m.cmd}</span>
+          <span class="text-slate-400 truncate">${m.desc}</span>
+        </button>`
+      ).join('');
+      agSuggestions.classList.remove('hidden');
+      agSuggestions.querySelectorAll('[data-fill-cmd]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const c = btn.dataset.fillCmd;
+          if (agInput) agInput.value = '';
+          agSuggestions.classList.add('hidden');
+          runAgCommand(c);
+        });
+      });
+    }
+
     document.getElementById('agTurboCloseBtn')?.addEventListener('click', closeAgPalette);
     agPalette?.addEventListener('click', e => { if (e.target === agPalette) closeAgPalette(); });
     document.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 't') {
         e.preventDefault();
-        agPalette?.classList.contains('hidden') ? openAgPalette() : closeAgPalette();
+        window.ChavpkTurbo?.togglePanel();
+        if (agSuggestions) agSuggestions.classList.add('hidden');
       } else if (e.key === 'Escape' && agPalette && !agPalette.classList.contains('hidden')) {
         closeAgPalette();
       }
     });
-    document.getElementById('dbgOpenTurboBtn')?.addEventListener('click', openAgPalette);
+
     agAutonomySel?.addEventListener('change', () => {
-      const m = agAutonomySel.value;
-      const autoSel = document.getElementById('autoModeLevelSelect');
-      if (autoSel) autoSel.value = m === 'full' ? 'full' : (m === 'balanced' ? 'supervised' : 'manual');
-      logAg(`Autonomy profile switched to ${m.toUpperCase()}.`, 'text-amber-300');
+      window.ChavpkTurbo?.setMode(agAutonomySel.value, 'Command Panel');
+    });
+    document.querySelectorAll('#agTurboPalette .ag-mode-card').forEach(btn => {
+      btn.addEventListener('click', () => window.ChavpkTurbo?.setMode(btn.dataset.agMode, 'Command Panel'));
+    });
+    agSafetyChk?.addEventListener('change', e => window.ChavpkTurbo?.setOption('safetyGuard', e.target.checked));
+    agAutoChk?.addEventListener('change', e => window.ChavpkTurbo?.setOption('autoApprove', e.target.checked));
+
+    document.getElementById('agTurboClearLogBtn')?.addEventListener('click', () => {
+      if (agLog) agLog.innerHTML = '';
+      logAg('Log cleared.', 'text-slate-400');
+    });
+    document.getElementById('agTurboCopyLogBtn')?.addEventListener('click', () => {
+      const txt = agLog?.innerText || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => window.toast?.('Copied command log!', 'success')).catch(() => logAg('Clipboard unavailable in this sandbox.', 'text-rose-300'));
+      } else {
+        logAg('Clipboard unavailable in this sandbox.', 'text-rose-300');
+      }
+    });
+
+    agInput?.addEventListener('input', () => renderSuggestions(agInput.value));
+    agInput?.addEventListener('keydown', e => {
+      const hist = window.ChavpkTurbo?.getHistory() || [];
+      if (e.key === 'ArrowUp' && hist.length) {
+        e.preventDefault();
+        histIdx = histIdx < 0 ? hist.length - 1 : Math.max(0, histIdx - 1);
+        agInput.value = hist[histIdx] || '';
+        renderSuggestions(agInput.value);
+      } else if (e.key === 'ArrowDown' && hist.length) {
+        e.preventDefault();
+        if (histIdx < 0) return;
+        histIdx += 1;
+        if (histIdx >= hist.length) { histIdx = -1; agInput.value = ''; }
+        else agInput.value = hist[histIdx] || '';
+        renderSuggestions(agInput.value);
+      }
     });
 
     function runAgCommand(raw) {
-      const cmd = (raw || '').trim().toLowerCase();
+      const trimmed = (raw || '').trim();
+      const cmd = trimmed.toLowerCase();
       if (!cmd) return;
-      logAg(`> ${raw}`, 'text-cyan-300');
-      const tabMap = {
-        '/shop': ['robotics', 'shop'],
-        '/pcb': ['robotics', 'hardware'],
-        '/hardware': ['robotics', 'hardware'],
-        '/3d': ['robotics', 'print3d'],
-        '/print3d': ['robotics', 'print3d'],
-        '/cad': ['robotics', 'cad'],
-        '/coding': ['robotics', 'coding'],
-        '/debug': ['robotics', 'debugging'],
-        '/research': ['robotics', 'research'],
-        '/humanoid': ['robotics', 'humanoid'],
-        '/autonomous': ['robotics', 'autonomous'],
-        '/marketing': ['robotics', 'marketing'],
-        '/industrial': ['robotics', 'industrial'],
-        '/software': ['robotics', 'software'],
-        '/clientquery': ['robotics', 'clientquery'],
-        '/billing': ['billing', null],
-      };
-      if (cmd === '/software-sync') {
-        syncLiveSoftwareRepos();
-        logAg('Triggered live GitHub API sync for Robotics Software Stack.', 'text-emerald-300');
+      window.ChavpkTurbo?.recordCommand(trimmed);
+      histIdx = -1;
+      if (agSuggestions) agSuggestions.classList.add('hidden');
+      logAg(`> ${trimmed}`, 'text-cyan-300');
+
+      if (cmd === '/help') {
+        logAg('Modes: /mode manual|assisted|turbo · Actions: /dispatch, /pause, /estop, /dag, /scholar, /sync', 'text-amber-200');
+        logAg('Flags: /safety on|off · /auto on|off · /clear · Jump: /shop /pcb /3d /cad /coding /debug /research /autonomous /billing /sql /vault /social', 'text-slate-300');
         return;
       }
-      const hit = tabMap[cmd];
+      if (cmd === '/clear') {
+        if (agLog) agLog.innerHTML = '';
+        logAg('Log cleared.', 'text-slate-400');
+        return;
+      }
+      if (cmd.startsWith('/mode ')) {
+        const target = cmd.replace('/mode ', '').trim();
+        if (['manual', 'assisted', 'turbo', 'assist', 'balanced', 'supervised', 'full'].includes(target)) {
+          window.ChavpkTurbo?.setMode(target, 'Command');
+        } else {
+          logAg(`Unknown mode "${target}". Use manual, assisted, or turbo.`, 'text-rose-300');
+        }
+        return;
+      }
+      if (cmd === '/safety on' || cmd === '/safety off') {
+        window.ChavpkTurbo?.setOption('safetyGuard', cmd.endsWith('on'));
+        return;
+      }
+      if (cmd === '/auto on' || cmd === '/auto off') {
+        window.ChavpkTurbo?.setOption('autoApprove', cmd.endsWith('on'));
+        return;
+      }
+      if (cmd === '/dispatch') { window.ChavpkTurbo?.dispatchQueue(); logAg('Dispatched autonomous mission queue.', 'text-emerald-300'); return; }
+      if (cmd === '/pause') { window.ChavpkTurbo?.pauseQueue(); logAg('Paused mission queue.', 'text-amber-200'); return; }
+      if (cmd === '/estop') { window.ChavpkTurbo?.emergencyStop(); logAg('EMERGENCY STOP engaged!', 'text-rose-300'); return; }
+      if (cmd === '/dag') {
+        window.ChavpkTurbo?.navigate('studio');
+        document.getElementById('studioRunAutoDagBtn')?.click();
+        logAg('Launched 5-node LangGraph DAG in AI Studio.', 'text-emerald-300');
+        closeAgPalette();
+        return;
+      }
+      if (cmd === '/scholar') {
+        window.ChavpkTurbo?.navigate('scholar');
+        document.getElementById('scholarRunTurboEvalBtn')?.click();
+        logAg('Opened Scholar Lab & dispatched Turbo novelty evaluation.', 'text-emerald-300');
+        closeAgPalette();
+        return;
+      }
+      if (cmd === '/sync' || cmd === '/software-sync') {
+        syncLiveSoftwareRepos();
+        if (cmd === '/sync') document.getElementById('robSyncLiveApisBtn')?.click();
+        logAg('Triggered live GitHub / OpenAlex sync (offline fallback enabled).', 'text-emerald-300');
+        return;
+      }
+      const hit = NAV_MAP[cmd];
       if (hit) {
-        if (typeof showView === 'function') showView(hit[0]);
-        if (hit[1] && typeof switchRobTab === 'function') switchRobTab(hit[1]);
+        window.ChavpkTurbo?.navigate(hit[0], hit[1]);
         logAg(`Navigated to ${hit[0]}${hit[1] ? ' › ' + hit[1] : ''}.`, 'text-emerald-300');
         closeAgPalette();
-      } else {
-        logAg(`Dispatched advisory prompt "${raw}" (${agAutonomySel?.value || 'balanced'} mode).`, 'text-amber-200');
-        if (typeof toast === 'function') toast(`Turbo Command queued: ${raw}`, 'info');
+        return;
       }
+      logAg(`Unknown command "${trimmed}". Type /help for supported commands.`, 'text-amber-200');
+      window.toast?.(`Turbo Panel: unknown command "${trimmed}". Try /help`, 'info');
     }
+
     document.getElementById('agTurboCmdForm')?.addEventListener('submit', e => {
       e.preventDefault();
       runAgCommand(agInput.value);
@@ -6657,6 +6986,9 @@
     document.querySelectorAll('.ag-quick-cmd').forEach(btn => {
       btn.addEventListener('click', () => runAgCommand(btn.dataset.agCmd));
     });
+
+    // Hydrate panel once all scripts are ready
+    window.ChavpkTurbo?.syncAll();
 
     // B) Live GitHub API Sync for Robotics Software Stack (graceful offline fallback)
     async function syncLiveSoftwareRepos() {
